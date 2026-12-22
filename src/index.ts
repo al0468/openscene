@@ -35,6 +35,7 @@ export { loadTexts } from "./core/texts.js";
 export * from "./astronomy/constants.js";
 export * from "./astronomy/relativity.js";
 export * from "./astronomy/spacetime.js";
+export { FULL_HD, VERTICAL_FULL_HD, officialLogoPath, cornerLogo, brandOutro, type CornerLogoOptions, type BrandOutroOptions } from "./core/brand.js";
 export { logoOutro, logoIntro, type LogoOutroOptions, type LogoIntroOptions } from "./core/outro.js";
 export type { FrameSpec, CameraSpec, LineSpec, MeshSpec, TextSpec, CaptionSpec, GeometrySpec, StageOptions, MaterialSpec, EnvironmentSpec } from "./render/spec.js";
 export { FrameRenderer, findChrome } from "./render/driver.js";

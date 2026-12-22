@@ -26,6 +26,19 @@ function withoutBackground(svg: string): string {
   });
 }
 
+/** Reads an SVG logo: its viewBox, width / height ratio and drawing without the background rectangle. */
+export function readLogo(logoPath: string): { viewBox: string; aspect: number; inner: string } {
+  const source = readFileSync(logoPath, "utf8");
+  const root = /<svg\b([^>]*)>/.exec(source);
+  const viewBox = root && /\bviewBox="([^"]+)"/.exec(root[1]!)?.[1];
+  const parts = viewBox?.trim().split(/[\s,]+/).map(Number);
+  if (!root || !viewBox || !parts || parts.length !== 4 || !parts.every(Number.isFinite) || !(parts[2]! > 0) || !(parts[3]! > 0)) {
+    throw new Error(`"${logoPath}" must be an SVG file with a viewBox`);
+  }
+  const inner = withoutBackground(source.slice(root.index + root[0].length, source.lastIndexOf("</svg>")));
+  return { viewBox, aspect: parts[2]! / parts[3]!, inner };
+}
+
 /**
  * An ending card: the logo fades in, stays, and fades out over the video's background.
  * Render it with the same size and frame rate as the video, then join the two with `concatVideos`.
@@ -56,18 +69,11 @@ function logoCard(
   if (!(seconds > 0) || fadeIn < 0 || fadeOut < 0 || fadeIn + fadeOut > seconds) {
     throw new RangeError("seconds must be positive and fadeIn + fadeOut must fit inside it");
   }
-  const source = readFileSync(logoPath, "utf8");
-  const root = /<svg\b([^>]*)>/.exec(source);
-  const viewBox = root && /\bviewBox="([^"]+)"/.exec(root[1]!)?.[1];
-  const parts = viewBox?.trim().split(/[\s,]+/).map(Number);
-  if (!root || !parts || parts.length !== 4 || !parts.every(Number.isFinite) || !(parts[2]! > 0) || !(parts[3]! > 0)) {
-    throw new Error(`"${logoPath}" must be an SVG file with a viewBox`);
-  }
-  const inner = withoutBackground(source.slice(root.index + root[0].length, source.lastIndexOf("</svg>")));
+  const { viewBox, aspect, inner } = readLogo(logoPath);
 
   const scene = new Scene(sceneOptions);
   const logoWidth = scene.width * widthFraction;
-  const logoHeight = (logoWidth * parts[3]!) / parts[2]!;
+  const logoHeight = logoWidth / aspect;
   const x = (scene.width - logoWidth) / 2;
   const y = (scene.height - logoHeight) / 2;
 

@@ -702,6 +702,24 @@ All parts must share the same resolution and frame rate, and should either all h
 
 `logoIntro()` takes the same options as `logoOutro()` but defaults to a quicker card (2.5 s, 0.5 s fades, logo at 40% of the frame). Place it after the hook, at a natural break, and join the pieces with `concatVideos`.
 
+### Brand rules (1.2)
+
+```ts
+const scene = new Scene({ ...FULL_HD, typingSound: true });   // 1920×1080; VERTICAL_FULL_HD for Shorts
+// ...intro; near its end:
+cornerLogo(scene);          // bottom right: fades in over 3 s, then out
+scene.wait(4);
+// ...the rest of the video
+await scene.render("out/video.mp4");
+const outro = brandOutro({ ...FULL_HD, typingSound: true });  // official logo, whole frame, exactly 5 s
+await outro.render("out/outro.mp4");
+await concatVideos(["out/video.mp4", "out/outro.mp4"], "out/final.mp4");
+```
+
+`cornerLogo` takes `at`, `fadeIn` (3), `hold` (0), `fadeOut` (1), `widthFraction` (0.16), `margin` (24). It does not move the clock. A long caption can reach the corner, so keep captions short while it shows. Both use the official logo, stored as vector outlines so it needs no installed font.
+
+When joining, both files need sound, or neither. If the main video is silent and the outro has its ping, the joined file has no sound: pass `sound: false` to `brandOutro`, or add music afterwards with `addAudio`.
+
 ### Ending with a logo
 
 `logoOutro()` returns a short scene in which your logo fades in, stays, and fades out over the video background. Render it with the same size, frame rate and sound setting as the video, then join the two with `concatVideos`:
@@ -722,7 +740,7 @@ await concatVideos(["out/video.mp4", "out/outro.mp4"], "out/final.mp4");
 | `widthFraction = 0.5` | Width of the logo as a fraction of the frame. |
 | `sound = "ping"` | A soft sound as the logo appears; `false` for none. |
 
-The logo's fonts must be installed on the machine that renders it. Add the background music to the joined video afterwards with `addAudio`.
+A logo that uses `<text>` needs its fonts installed on the machine that renders it. Add the background music to the joined video afterwards with `addAudio`.
 
 ## Sound mixing, muting and resumable parts
 
