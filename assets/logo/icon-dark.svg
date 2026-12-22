@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="130 200 400 400">
+  <defs>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="b"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="halo"/>
+      <feComponentTransfer in="halo" result="halo2"><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+      <feMerge><feMergeNode in="halo2"/><feMergeNode in="b"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="-5000" y="-5000" width="10000" height="10000" fill="#000000"/>
+  <g filter="url(#soft)" fill="none" stroke="#f5f5f5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- O: ring, orbit ellipse, wave and dot -->
+    <circle cx="330" cy="400" r="150" stroke-width="22"/>
+    <ellipse cx="330" cy="400" rx="150" ry="52" stroke-width="7" transform="rotate(-24 330 400)"/>
+    <path d="M222 400 C 258 330, 294 330, 330 400 S 402 470, 438 400" stroke-width="9"/>
+    <circle cx="438" cy="400" r="12" fill="#f5f5f5" stroke="none"/>
+  </g>
+</svg>

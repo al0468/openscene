@@ -1,0 +1,40 @@
+{
+  "name": "openscene",
+  "version": "1.1.0",
+  "description": "Create visual explainer videos (math, physics, astronomy, biology, chemistry, history) with TypeScript and three.js",
+  "type": "module",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "license": "MIT",
+  "author": "al0468",
+  "files": [
+    "dist/src",
+    "fonts",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test dist/test/*.test.js",
+    "examples": "tsc && node dist/examples/basics.js && node dist/examples/pyramid.js && node dist/examples/projectile.js && node dist/examples/molecule.js && node dist/examples/dna.js && node dist/examples/solids-3d.js && node dist/examples/sound.js && node dist/examples/history-physics.js",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^6.0.0"
+  },
+  "dependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,42 @@
+export * from "./core/vec3.js";
+export * from "./core/flat.js";
+export * from "./core/camera.js";
+export * from "./core/object.js";
+export { BLOCK_NAMES, type BlockName, type VoxelBlock } from "./core/blocks.js";
+export * from "./core/animation.js";
+export * from "./core/scene.js";
+export * from "./core/shapes.js";
+export * from "./math/solids.js";
+export * from "./math/plot.js";
+export * from "./physics/projectile.js";
+export * from "./chemistry/molecules.js";
+export * from "./biology/dna.js";
+export { themed, type Theme } from "./render/style.js";
+export { addAudio, type AudioTrack } from "./render/audio.js";
+export { concatVideos } from "./render/video.js";
+export { synthesize, toWav, SAMPLE_RATE, SOUND_NAMES, type SoundName } from "./audio/synth.js";
+export type { SoundOptions } from "./audio/mix.js";
+export { Equation, equation, stepThrough, walk, type EquationOptions } from "./math/equation.js";
+export { View, view, type ViewOptions } from "./core/view.js";
+export { renderChapters, type ChapterOptions } from "./render/chapters.js";
+export { Trajectory, ballistic, type BallisticOptions, type BallState, type Hop } from "./physics/ballistics.js";
+export { Human, human, act, walkBy, blendPoses, REST, type Pose, type Joints, type HumanOptions, type ActOptions, type WalkOptions } from "./characters/human.js";
+export { carry, thrown, ballObject, translate, mapPoints, type CarryOptions, type ThrownOptions } from "./characters/props.js";
+export { integrate, Simulation } from "./physics/integrate.js";
+export {
+  pendulum, spring, collide, collision, gravityOrbit,
+  type PendulumOptions, type SpringOptions, type CollisionInput, type CollisionCourse, type GravityOrbitOptions,
+} from "./physics/motion.js";
+export { tank, howitzer, antiAircraft, plane, truck, loadedBicycle, bunker, flag, explosion, puffTrail, parachute, moving, sinceShot, type PropOptions, type PlaneOptions, type FlagOptions } from "./history/props.js";
+export { squad, tow, Squad, type SquadOptions, type SquadPhase, type SquadMode } from "./history/crowd.js";
+export { contour, route, unit, strongpoint, tag } from "./history/map.js";
+export { dateClock, dayOfYear, counters, type DateKey, type Milestone, type ClockOptions, type CounterRow, type CounterOptions } from "./history/overlay.js";
+export { loadTexts } from "./core/texts.js";
+export * from "./astronomy/constants.js";
+export * from "./astronomy/relativity.js";
+export * from "./astronomy/spacetime.js";
+export { logoOutro, logoIntro, type LogoOutroOptions, type LogoIntroOptions } from "./core/outro.js";
+export type { FrameSpec, CameraSpec, LineSpec, MeshSpec, TextSpec, CaptionSpec, GeometrySpec, StageOptions, MaterialSpec, EnvironmentSpec } from "./render/spec.js";
+export { FrameRenderer, findChrome } from "./render/driver.js";
+export { schedule } from "./core/schedule.js";
+export { Rig, Layer, tween, dolly, setShot, timeline, show, between, clamp01, smooth, type Shot } from "./core/kit.js";

@@ -1,0 +1,8 @@
+node_modules
+dist
+out
+# Personal background music: not part of the library, never committed.
+assets/music/
+
+# Channel works (private products of the channel, not part of the library).
+myWorks/

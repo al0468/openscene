@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="641" viewBox="-60 -160 1033 276">
+<defs><filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+<feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="b"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="4" result="halo"/>
+<feComponentTransfer in="halo" result="halo2"><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+<feMerge><feMergeNode in="halo2"/><feMergeNode in="b"/></feMerge></filter></defs><rect x="-5000" y="-5000" width="10000" height="10000" fill="#ffffff"/>
+<g transform="translate(6.6 -3) translate(66 -62) scale(1.1) translate(-66 62)" filter="url(#soft)" fill="none" stroke="#0a0a0a" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="66" cy="-62" r="56" stroke-width="20"/>
+<ellipse cx="66" cy="-62" rx="56" ry="19" stroke-width="4" transform="rotate(-24 66 -62)"/>
+<path d="M25.68 -62 C 39.120000000000005 -86, 52.56 -86, 66 -62 S 92.88 -38, 106.32 -62" stroke-width="4.5"/>
+<circle cx="106.32" cy="-62" r="5.5" fill="#0a0a0a" stroke="none"/></g>
+<g filter="url(#soft)" fill="#0a0a0a" font-family="Inter, DejaVu Sans" font-weight="500"><text x="159" y="0" font-size="170" letter-spacing="-4">penscene</text></g>
+<g filter="url(#soft)" fill="#0a0a0a" font-family="DejaVu Sans Mono"><text x="165" y="78" font-size="30" letter-spacing="3" opacity="0.75">Everything in line art</text></g></svg>
