@@ -64,9 +64,10 @@ export class FrameRenderer {
     return new FrameRenderer(browser, page);
   }
 
-  /** Draws one frame and returns it as a PNG. */
-  async frame(spec: FrameSpec): Promise<Buffer> {
-    await this.page.evaluate((s) => (window as unknown as { openscene: { render(s: FrameSpec): void } }).openscene.render(s), spec as never);
+  /** Draws one frame and returns it as a PNG. Several specs are averaged into one picture (motion blur); put the main one last. */
+  async frame(spec: FrameSpec | FrameSpec[]): Promise<Buffer> {
+    if (Array.isArray(spec) && spec.length > 1) await this.page.evaluate((s) => (window as unknown as { openscene: { blur(s: FrameSpec[]): void } }).openscene.blur(s), spec as never);
+    else await this.page.evaluate((s) => (window as unknown as { openscene: { render(s: FrameSpec): void } }).openscene.render(s), (Array.isArray(spec) ? spec[0] : spec) as never);
     return Buffer.from(await this.page.screenshot({ type: "png", optimizeForSpeed: true }));
   }
 

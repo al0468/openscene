@@ -2,7 +2,7 @@ import type { VoxelBlock } from "./blocks.js";
 import type { SoundName } from "../audio/synth.js";
 import type { SoundOptions } from "../audio/mix.js";
 import type { Camera } from "./camera.js";
-import type { GeometrySpec, MaterialSpec } from "../render/spec.js";
+import type { GeometrySpec, MaterialSpec, SpriteTexture } from "../render/spec.js";
 import { add, rotateZ, type Vec3 } from "./vec3.js";
 
 export type Primitive =
@@ -39,6 +39,12 @@ export type Primitive =
     }
   /** A group of textured cubes (Minecraft-style). Blocks fill whole grid cells; `at` moves the whole group, `size` is the world length of one block. */
   | { kind: "voxels"; blocks: readonly VoxelBlock[]; at: Vec3; size?: number; opacity?: number }
+  /** A smooth rounded shape swept through points, cel shaded. */
+  | { kind: "tube"; points: Vec3[]; radii: number | number[]; color: string; opacity?: number }
+  /** A generated picture facing the camera, or lying on the ground with `flat`. `size` is in world units. */
+  | { kind: "sprite"; at: Vec3; size: number | readonly [number, number]; texture: SpriteTexture; color: string; opacity?: number; rotation?: number; intensity?: number; additive?: boolean; flat?: boolean; depthTest?: boolean }
+  /** A strip between two polylines; `alphas` fades it along its length. */
+  | { kind: "ribbon"; left: Vec3[]; right: Vec3[]; color: string; opacity?: number; alphas?: number[]; intensity?: number; additive?: boolean; depthTest?: boolean }
   /** `occlude`: the face hides what is behind it (faces of solids). */
   | { kind: "face"; points: Vec3[]; color: string; opacity: number; keepColor?: boolean; occlude?: boolean }
   /** `solid`: filled (light sources, particles) even in the mono theme. */

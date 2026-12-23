@@ -2,10 +2,10 @@ import type { Camera } from "../core/camera.js";
 import type { Primitive, SceneObject } from "../core/object.js";
 import { add, cross, mul, norm, type Vec3 } from "../core/vec3.js";
 import { CHAR_WIDTH, truncate, themed, type Theme } from "./style.js";
-import type { LineSpec, MeshSpec, TextSpec, VoxelSpec } from "./spec.js";
+import type { NodeSpec, TextSpec } from "./spec.js";
 
 export interface Compiled {
-  nodes: (LineSpec | MeshSpec | VoxelSpec)[];
+  nodes: NodeSpec[];
   texts: TextSpec[];
 }
 
@@ -24,7 +24,7 @@ function ring(center: Vec3, radius: number, towardsEye: Vec3): Vec3[] {
 
 /** Turns what the objects draw at this moment into data for the browser renderer. */
 export function compileObjects(objects: readonly SceneObject[], camera: Camera, theme: Theme): Compiled {
-  const nodes: (LineSpec | MeshSpec | VoxelSpec)[] = [];
+  const nodes: NodeSpec[] = [];
   const texts: TextSpec[] = [];
   const lists = objects.map((o) => o.primitives(camera) as Primitive[]);
   const hasSolids = lists.some((list) => list.some((p) => (p.kind === "mesh" && (p.edges || p.occlude)) || (p.kind === "face" && p.occlude)));
@@ -48,6 +48,32 @@ export function compileObjects(objects: readonly SceneObject[], camera: Camera, 
             arrow: !!prim.arrow,
             depthTest: prim.autoHide !== false,
             hiddenDashed: hasSolids && prim.autoHide !== false && !prim.dashed,
+          });
+          return;
+        }
+        case "tube": {
+          const points = prim.points.map((p) => object.place(p));
+          const radii = typeof prim.radii === "number" ? points.map(() => prim.radii as number) : prim.radii;
+          if (points.length < 2 || radii.length !== points.length) throw new RangeError("tube needs at least two points and one radius for each");
+          nodes.push({ type: "tube", id, points, radii, color: themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity });
+          return;
+        }
+        case "sprite": {
+          const size = typeof prim.size === "number" ? ([prim.size, prim.size] as const) : prim.size;
+          nodes.push({
+            type: "sprite", id, position: object.place(prim.at), size, rotation: prim.rotation ?? 0, texture: prim.texture,
+            color: themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity, intensity: prim.intensity ?? 1,
+            additive: !!prim.additive, flat: !!prim.flat, depthTest: prim.depthTest !== false,
+          });
+          return;
+        }
+        case "ribbon": {
+          if (prim.left.length !== prim.right.length) throw new RangeError("ribbon needs the same number of points on both sides");
+          if (prim.left.length < 2) return;
+          nodes.push({
+            type: "ribbon", id, left: prim.left.map((p) => object.place(p)), right: prim.right.map((p) => object.place(p)),
+            alphas: prim.alphas ?? prim.left.map(() => 1), color: themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity,
+            intensity: prim.intensity ?? 1, additive: !!prim.additive, depthTest: prim.depthTest !== false,
           });
           return;
         }

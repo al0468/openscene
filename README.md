@@ -38,6 +38,7 @@ Version 1.0 draws everything with [three.js](https://threejs.org) (real WebGL, r
   - [Physics: motion models](#physics-motion-models)
   - [Astronomy: spacetime and black holes](#astronomy-spacetime-and-black-holes)
   - [Characters](#characters)
+  - [3D stick fights](#3d-stick-fights)
   - [Chemistry](#chemistry)
   - [Biology](#biology)
 - [Audio](#audio)
@@ -179,6 +180,7 @@ Everything is optional: `new Scene({ ... })`.
 | `theme` | `"mono"` | `"mono"`: black background, white lines, colors turned white unless `keepColor`. `"color"`: keeps the original colors. |
 | `background` | `#000000` (mono), `#0f172a` (color) | Background color. |
 | `captionSize`, `titleSize` | `23`, `32` | Font size of captions and titles in design pixels. Raise them for tall 1080×1920 videos. |
+| `samples` | `4` | Anti-aliasing samples. `2` or `0` render much faster on a machine without a GPU. |
 | `glow` | `0` | Soft glow around bright lines. Off by default because it makes rendering slower; try `0.4` to `1`. |
 | `pixelRatio` | `1` | Output size multiplier. `1.5` renders a 1280×720 layout as 1920×1080 without changing the layout. |
 | `typingSpeed` | `30` | Characters typed per second in titles and captions. |
@@ -197,6 +199,8 @@ Everything is optional: `new Scene({ ... })`.
 | `title(text, color?)` | Types a title at the top. Replaces the previous title. |
 | `caption(text, color?)` | Types a caption at the bottom. Replaces the previous caption. |
 | `typingTime(text)` | Seconds needed to type `text` at the scene's typing speed. |
+| `post((t) => settings)` | Full-frame finishing as a function of time: `flash`, `impact` (two-tone frame), `radial` (zoom blur), `aberration`, `vignette`, `saturation`, `contrast`. |
+| `motionBlur((t) => samples, { shutter })` | Real motion blur: up to 16 moments inside the open shutter are averaged. Rendering time grows with the sample count. |
 | `draw(object, seconds = 1, { sound?, volume? })` | Draws an object stroke by stroke with a quiet pencil sound (volume `0.4`). |
 | `clear(seconds = 0.6, ...also)` | Fades out everything on screen, including the title and caption. Extra animations in `also` run at the same time. |
 | `overlay(draw)` | Adds an SVG layer in screen coordinates that is never blurred, such as a progress bar. `draw(time)` returns SVG text. |
@@ -596,6 +600,46 @@ const gun = moving((at) => howitzer({ at, scale: 0.5 }), () => [-8, 0, 0], since
 - New sounds: `rifle`, `explosion`, `rocket`, `shout` (a synthesized crowd roar, not words), `engine`. `addAudio(video, tracks, output, { keepOriginal: true })` keeps the video's own effects when you add music.
 
 These features were built for long videos such as a ten-minute historical story.
+
+### 3D stick fights
+
+A rigged stick fighter, a camera that frames and cuts like an action edit, and anime-style effects. Everything is a function of time, so any frame can be drawn on its own.
+
+**Fighter.** `new Fighter(keys, color, { build? })` is a solid 3D figure with a jointed spine, shoulders and hips. Arms and legs use two-bone IK, so bone lengths never change. Each key is `{ t, pose, at: [x, y, z], yaw, flip?, ease?, reach?, arc? }`:
+
+- `pose` is a name in `FIGHT_POSES`.
+- `ease` is how the key is approached: `smooth`, `snap`, `strike` (draws back first), `linear`, `out`, `in`.
+- `reach: { rh: point }` makes a hand or foot (`lh`, `rh`, `lf`, `rf`) touch a world point at that key, for real contacts.
+- Hips lead, hands follow through and planted feet stay where they are.
+
+`joints(t)` returns world positions (for framing, trails and overlap checks). Call `setTime(t)` before drawing, or wrap it in `timed(duration, (t) => primitives)`.
+
+```ts
+const hero = new Fighter(
+  [{ t: 0, pose: "guard", at: [0, 0, 0], yaw: 0 }, { t: 0.3, pose: "punch", at: [0.4, 0, 0], yaw: 0, ease: "strike" }],
+  "#ffffff",
+);
+const body = timed(1, (t) => { hero.setTime(t); return hero.primitives(); });
+scene.play(body.animation);
+```
+
+**Camera.**
+
+- `fitShot(points, { azimuth, elevation, fov, roll, fill })` frames world points from a direction; `averageShot` smooths a following camera.
+- `shakeCamera(state, t, shakes)` adds impact jolts; `cameraPath(duration, (t) => state)` drives the camera from any function; `cameraTrack(shots, duration, shakes)` plays a list of cuts.
+- `timeWarp([[videoTime, animationTime], …])` gives hit-stops and slow motion: pass `warp(t)` to the fighters.
+
+**Effects.** They return primitives; the flat ones take `cameraBasis(camera)` so they face the lens.
+
+- Hits and motion: `animeImpact`, `slashArc`, `limbTrail`, `sparks`, `needles`, `rushStreaks`.
+- World: `animeFireball`, `dustRing`, `groundCrack`, `contactShadow`, `flameAura`, `glowEmbers`.
+- A set: `burningVillage({ seed })` returns `{ ground, fires }`; redraw the fires with `villageFires(t, fires)`.
+- Raw shapes for your own effects: `tube` (tapered, round caps), `sprite` (`glow`, `flame`, `puff`, `ring`, `shadow`, `crack`, `star`) and `ribbon`.
+- Sky and depth: `environment({ panorama, fog })`.
+
+To keep the sound of a video file, use `scene.audio("clip.mp4", { start: 0, offset: 11 })` (`offset` skips into the source).
+
+Limits: poses are keyframed by hand, there is no automatic collision response, and very fast limbs need many blur samples, which makes rendering slow without a GPU.
 
 ### Chemistry
 

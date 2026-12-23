@@ -10,10 +10,13 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { BokehPass } from "three/examples/jsm/postprocessing/BokehPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { tileAtlas, voxelGeometry } from "./atlas.js";
+import { panoramaTexture, spriteTexture } from "./sprites.js";
+import { FINISH_SHADER, shapeTube, tubeGeometry } from "./shapes.js";
 import { proceduralTexture, skyTexture } from "./textures.js";
 import type { VoxelBlock } from "../../core/blocks.js";
-import type { CameraSpec, CaptionSpec, FrameSpec, GeometrySpec, LineSpec, MeshSpec, EnvironmentSpec, StageOptions, TextSpec, VoxelSpec } from "../spec.js";
+import type { CameraSpec, CaptionSpec, FrameSpec, GeometrySpec, LineSpec, MeshSpec, EnvironmentSpec, PostSpec, RibbonSpec, SpriteSpec, StageOptions, TextSpec, TubeSpec, VoxelSpec } from "../spec.js";
 
 /** Blending happens in linear light, so an sRGB-looking opacity needs this correction to match the old look. */
 const alpha = (o: number): number => Math.pow(Math.max(0, Math.min(1, o)), 2.2);
@@ -40,6 +43,9 @@ class Stage {
   private readonly plainBackground: THREE.Color;
   private sky?: { key: string; texture: THREE.Texture };
   private bokeh!: BokehPass;
+  private finish!: ShaderPass;
+  private panorama?: { key: string; texture: THREE.Texture };
+  private readonly exposure = document.createElement("canvas");
 
   constructor(private readonly options: StageOptions) {
     const { width, height, pixelRatio } = options;
@@ -56,6 +62,10 @@ class Stage {
     this.renderer.setClearColor(options.background, 1);
     this.renderer.domElement.style.cssText = "position:absolute;left:0;top:0";
     stage.appendChild(this.renderer.domElement);
+    this.exposure.width = this.pixelWidth;
+    this.exposure.height = this.pixelHeight;
+    this.exposure.style.cssText = "position:absolute;left:0;top:0;display:none";
+    stage.appendChild(this.exposure);
     for (const layer of [this.textLayer, this.captionLayer, this.overlayLayer]) {
       layer.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none";
       stage.appendChild(layer);
@@ -72,7 +82,7 @@ class Stage {
     this.scene.add(this.lightRig);
 
     // The composer draws into its own targets, which have no anti-aliasing unless we ask for multisampling.
-    const target = new THREE.WebGLRenderTarget(this.pixelWidth, this.pixelHeight, { type: THREE.HalfFloatType, samples: 4 });
+    const target = new THREE.WebGLRenderTarget(this.pixelWidth, this.pixelHeight, { type: THREE.HalfFloatType, samples: options.samples ?? 4 });
     this.composer = new EffectComposer(this.renderer, target);
     this.composer.setSize(this.pixelWidth, this.pixelHeight);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -83,6 +93,9 @@ class Stage {
     this.bokeh.enabled = false;
     this.composer.addPass(this.bokeh);
     this.composer.addPass(new OutputPass());
+    this.finish = new ShaderPass(FINISH_SHADER);
+    this.finish.enabled = false;
+    this.composer.addPass(this.finish);
   }
 
   private k(): number { return this.options.pixelRatio; }
@@ -100,6 +113,17 @@ class Stage {
       }
       this.scene.background = this.sky.texture;
     } else this.scene.background = this.plainBackground;
+
+    if (env?.panorama) {
+      const key = JSON.stringify(env.panorama);
+      if (this.panorama?.key !== key) {
+        this.panorama?.texture.dispose();
+        this.panorama = { key, texture: panoramaTexture(env.panorama) };
+      }
+      this.scene.background = this.panorama.texture;
+      this.scene.backgroundRotation.set(Math.PI / 2, 0, 0); // the painted sky has y up, the scene z up
+    }
+    this.scene.fog = env?.fog ? new THREE.Fog(env.fog.color, env.fog.near, env.fog.far) : null;
 
     const lights = env?.lights ?? [];
     while (this.envLights.children.length > lights.length) {
@@ -371,6 +395,101 @@ class Stage {
     }
   }
 
+  private tube(spec: TubeSpec, used: Set<string>): void {
+    const e = this.entry(spec.id, "tube", `${spec.points.length}`, () => {
+      const geometry = tubeGeometry(spec.points.length);
+      const body = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0 }));
+      body.frustumCulled = false;
+      body.castShadow = true;
+      return { object: body, kind: "", signature: "", dispose: () => { geometry.dispose(); (body.material as THREE.Material).dispose(); } };
+    }, used);
+    const body = e.object as THREE.Mesh;
+    shapeTube(body.geometry, spec.points, spec.radii);
+    const material = body.material as THREE.MeshStandardMaterial;
+    material.color.set(spec.color);
+    material.opacity = spec.opacity;
+    material.transparent = spec.opacity < 0.999;
+  }
+
+  private sprite(spec: SpriteSpec, used: Set<string>): void {
+    const e = this.entry(spec.id, "sprite", `${spec.texture}|${spec.additive}|${spec.flat}|${spec.depthTest}`, () => {
+      const settings = { map: spriteTexture(spec.texture), transparent: true, depthWrite: false, depthTest: spec.depthTest, fog: !spec.additive, blending: spec.additive ? THREE.AdditiveBlending : THREE.NormalBlending };
+      if (spec.flat) {
+        const geometry = new THREE.PlaneGeometry(1, 1);
+        const material = new THREE.MeshBasicMaterial({ ...settings, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        return { object: new THREE.Mesh(geometry, material), kind: "", signature: "", dispose: () => { geometry.dispose(); material.dispose(); } };
+      }
+      const material = new THREE.SpriteMaterial(settings);
+      return { object: new THREE.Sprite(material), kind: "", signature: "", dispose: () => material.dispose() };
+    }, used);
+    const object = e.object as THREE.Sprite | THREE.Mesh;
+    const material = object.material as THREE.SpriteMaterial | THREE.MeshBasicMaterial;
+    material.color.set(spec.color).multiplyScalar(spec.intensity);
+    material.opacity = Math.max(0, Math.min(1, spec.opacity));
+    if (material instanceof THREE.SpriteMaterial) material.rotation = spec.rotation;
+    else object.rotation.z = spec.rotation;
+    object.position.set(...spec.position);
+    object.scale.set(spec.size[0], spec.size[1], 1);
+  }
+
+  private ribbon(spec: RibbonSpec, used: Set<string>): void {
+    const n = spec.left.length;
+    const e = this.entry(spec.id, "ribbon", `${n}|${spec.additive}|${spec.depthTest}`, () => {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 6), 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 8), 4));
+      const index: number[] = [];
+      for (let i = 0; i + 1 < n; i++) index.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2);
+      geometry.setIndex(index);
+      const material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: spec.depthTest, side: THREE.DoubleSide, fog: false, forceSinglePass: true, blending: spec.additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.frustumCulled = false;
+      return { object: mesh, kind: "", signature: "", dispose: () => { geometry.dispose(); material.dispose(); } };
+    }, used);
+    const mesh = e.object as THREE.Mesh;
+    const position = mesh.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const colors = mesh.geometry.getAttribute("color") as THREE.BufferAttribute;
+    const color = new THREE.Color(spec.color).multiplyScalar(spec.intensity);
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(0, Math.min(1, (spec.alphas[i] ?? 1) * spec.opacity));
+      position.setXYZ(2 * i, ...(spec.left[i] as [number, number, number]));
+      position.setXYZ(2 * i + 1, ...(spec.right[i] as [number, number, number]));
+      colors.setXYZW(2 * i, color.r, color.g, color.b, a);
+      colors.setXYZW(2 * i + 1, color.r, color.g, color.b, a);
+    }
+    position.needsUpdate = colors.needsUpdate = true;
+  }
+
+  private finishing(post: PostSpec | undefined): void {
+    this.finish.enabled = !!post;
+    if (!post) return;
+    const u = this.finish.uniforms as Record<string, { value: unknown }>;
+    (u["size"]!.value as THREE.Vector2).set(this.pixelWidth, this.pixelHeight);
+    (u["center"]!.value as THREE.Vector2).set((post.radial?.x ?? this.options.width / 2) / this.options.width, 1 - (post.radial?.y ?? this.options.height / 2) / this.options.height);
+    u["radialStrength"]!.value = post.radial?.strength ?? 0;
+    u["aberration"]!.value = (post.aberration ?? 0) * this.k();
+    u["vignette"]!.value = post.vignette ?? 0;
+    u["saturation"]!.value = post.saturation ?? 1;
+    u["contrast"]!.value = post.contrast ?? 1;
+    u["impact"]!.value = post.impact?.amount ?? 0;
+    // This pass runs on the finished picture, so colors are given as they appear on screen.
+    if (post.impact) (u["impactColor"]!.value as THREE.Color).set(post.impact.color).convertLinearToSRGB();
+    u["flash"]!.value = post.flash?.amount ?? 0;
+    if (post.flash) (u["flashColor"]!.value as THREE.Color).set(post.flash.color).convertLinearToSRGB();
+  }
+
+  /** Motion blur: draws each moment and keeps the running average. */
+  blur(frames: FrameSpec[]): void {
+    const g = this.exposure.getContext("2d")!;
+    frames.forEach((frame, i) => {
+      this.render(frame);
+      g.globalAlpha = 1 / (i + 1);
+      g.drawImage(this.renderer.domElement, 0, 0);
+    });
+    this.exposure.style.filter = this.renderer.domElement.style.filter;
+    this.exposure.style.display = "block";
+  }
+
   private texts(list: TextSpec[]): void {
     const seen = new Set<string>();
     const k = this.k();
@@ -417,10 +536,19 @@ class Stage {
   }
 
   render(frame: FrameSpec): void {
+    this.exposure.style.display = "none";
     const used = new Set<string>();
     this.setCamera(frame.camera);
     this.environment(frame.environment);
-    for (const node of frame.nodes) { if (node.type === "line") this.line(node, used); else if (node.type === "voxels") this.voxels(node, used); else this.mesh(node, used); }
+    this.finishing(frame.post);
+    for (const node of frame.nodes) {
+      if (node.type === "line") this.line(node, used);
+      else if (node.type === "voxels") this.voxels(node, used);
+      else if (node.type === "tube") this.tube(node, used);
+      else if (node.type === "sprite") this.sprite(node, used);
+      else if (node.type === "ribbon") this.ribbon(node, used);
+      else this.mesh(node, used);
+    }
     for (const id of [...this.entries.keys()]) if (!used.has(id)) this.drop(id);
     this.texts(frame.texts);
     this.captions(frame.captions);
@@ -446,4 +574,5 @@ let stage: Stage | undefined;
 (window as unknown as { openscene: unknown }).openscene = {
   init(options: StageOptions) { stage = new Stage(options); },
   render(frame: FrameSpec) { stage!.render(frame); },
+  blur(frames: FrameSpec[]) { stage!.blur(frames); },
 };

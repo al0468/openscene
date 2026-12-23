@@ -56,9 +56,74 @@ export interface MaterialSpec {
   shadow?: boolean;
 }
 
+
+/** A smooth rounded shape swept through `points` (limbs, ropes, tentacles). Two close points give an egg-shaped ball. */
+export interface TubeSpec {
+  type: "tube";
+  id: string;
+  points: V3[];
+  radii: number[];
+  color: string;
+  opacity: number;
+}
+
+export type SpriteTexture = "glow" | "flame" | "puff" | "ring" | "shadow" | "crack" | "star";
+
+/** A picture generated in code that faces the camera (or lies on the ground with `flat`). */
+export interface SpriteSpec {
+  type: "sprite";
+  id: string;
+  position: V3;
+  size: readonly [number, number];
+  /** Radians. */
+  rotation: number;
+  texture: SpriteTexture;
+  color: string;
+  opacity: number;
+  /** Brightness multiplier; above 1 it glows with bloom. */
+  intensity: number;
+  additive: boolean;
+  flat: boolean;
+  depthTest: boolean;
+}
+
+/** A strip between two polylines with its own opacity along the way: slashes, trails, light spikes. */
+export interface RibbonSpec {
+  type: "ribbon";
+  id: string;
+  left: V3[];
+  right: V3[];
+  alphas: number[];
+  color: string;
+  opacity: number;
+  intensity: number;
+  additive: boolean;
+  depthTest: boolean;
+}
+
+/** Full-frame finishing applied after the 3D picture is drawn. */
+export interface PostSpec {
+  /** Blend towards a color (0..1). */
+  flash?: { color: string; amount: number };
+  /** Two-tone "impact frame": dark ink against `color` (0..1). */
+  impact?: { color: string; amount: number };
+  /** Zoom blur away from a point given in design pixels; strength about 0.02..0.15. */
+  radial?: { x: number; y: number; strength: number };
+  /** Color fringing in design pixels at the frame edge. */
+  aberration?: number;
+  /** 0..1 darkening of the corners. */
+  vignette?: number;
+  saturation?: number;
+  contrast?: number;
+}
+
 /** Sky and lights for one moment. Without it the default rig (a lamp that follows the camera) is used. */
 export interface EnvironmentSpec {
   sky?: { top: string; bottom: string; stars?: number };
+  /** A painted 360° sky that turns with the camera: gradient, smoke clouds and a distant skyline. Replaces `sky`. */
+  panorama?: { top: string; horizon: string; ground: string; smoke?: string; skyline?: string; stars?: number; seed?: number };
+  /** Distance haze on solid meshes. */
+  fog?: { color: string; near: number; far: number };
   ambient?: { color: string; intensity: number };
   /** Directional lights; `from` points from the scene towards the light. */
   lights?: { color: string; intensity: number; from: V3 }[];
@@ -108,6 +173,8 @@ export interface TextSpec {
   opacity: number;
 }
 
+export type NodeSpec = LineSpec | MeshSpec | VoxelSpec | TubeSpec | SpriteSpec | RibbonSpec;
+
 export interface CaptionSpec {
   /** The visible (already typed) lines. */
   lines: string[];
@@ -123,7 +190,7 @@ export interface CaptionSpec {
 }
 
 export interface FrameSpec {
-  nodes: (LineSpec | MeshSpec | VoxelSpec)[];
+  nodes: NodeSpec[];
   texts: TextSpec[];
   captions: CaptionSpec[];
   camera: CameraSpec;
@@ -132,6 +199,7 @@ export interface FrameSpec {
   /** Blur of the 3D layer in design pixels. */
   blur: number;
   environment?: EnvironmentSpec;
+  post?: PostSpec;
 }
 
 export interface StageOptions {
@@ -143,4 +211,6 @@ export interface StageOptions {
   /** Soft glow around bright strokes: 0 = off. */
   glow: number;
   font: string;
+  /** Anti-aliasing samples (default 4). Fewer is much faster without a GPU. */
+  samples?: number;
 }

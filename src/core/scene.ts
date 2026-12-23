@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { CHAR_WIDTH, FONT, themed, type Theme } from "../render/style.js";
 import { compileObjects } from "../render/compile.js";
 import { FrameRenderer } from "../render/driver.js";
-import type { CaptionSpec, EnvironmentSpec, FrameSpec, StageOptions } from "../render/spec.js";
+import type { CaptionSpec, EnvironmentSpec, FrameSpec, PostSpec, StageOptions } from "../render/spec.js";
 import { addAudio, checkTrack, type AudioTrack } from "../render/audio.js";
 import { concatVideos, encodeFrames } from "../render/video.js";
 import { create, fadeOut, type Animation } from "./animation.js";
@@ -68,6 +68,8 @@ export interface SceneOptions {
   captionSize?: number;
   titleSize?: number;
   camera?: Partial<CameraState>;
+  /** Anti-aliasing samples (default 4). Use 2 or 0 to render much faster without a GPU. */
+  samples?: number;
 }
 
 interface Caption {
@@ -101,6 +103,9 @@ export class Scene {
   private readonly muted: ReadonlySet<string>;
   private cursor = 0;
   private environmentAt?: (time: number) => EnvironmentSpec;
+  private postAt?: (time: number) => PostSpec;
+  private blur?: { samples: (time: number) => number; shutter: number };
+  private readonly samples?: number;
 
   constructor(options: SceneOptions = {}) {
     this.width = options.width ?? 1280;
@@ -114,6 +119,7 @@ export class Scene {
     this.captionMargin = options.captionMargin ?? 32;
     this.captionSize = options.captionSize ?? 23;
     this.titleSize = options.titleSize ?? 32;
+    this.samples = options.samples;
     this.muted = new Set(options.mute ?? []);
     for (const name of this.muted) if (name !== "typing" && !SOUND_NAMES.includes(name as SoundName)) throw new Error(`mute: unknown sound "${name}". Available: ${SOUND_NAMES.join(", ")}, typing`);
     this.keyVolume = this.muted.has("typing") ? 0 : options.typingSound === true ? 1 : options.typingSound || 0;
@@ -185,6 +191,28 @@ export class Scene {
   environment(at: (time: number) => EnvironmentSpec): this {
     this.environmentAt = at;
     return this;
+  }
+
+  /** Full-frame finishing (flash, impact frame, zoom blur, color fringing) as a function of time. */
+  post(at: (time: number) => PostSpec): this {
+    this.postAt = at;
+    return this;
+  }
+
+  /**
+   * True motion blur: `samples(time)` moments inside the open shutter are drawn and averaged (1 = sharp).
+   * `shutter` is the fraction of a frame it stays open. Keep cuts on frame boundaries so two shots never mix.
+   */
+  motionBlur(samples: (time: number) => number, { shutter = 0.5 }: { shutter?: number } = {}): this {
+    if (!(shutter >= 0 && shutter <= 1)) throw new RangeError("motionBlur shutter must be between 0 and 1");
+    this.blur = { samples, shutter };
+    return this;
+  }
+
+  /** The frame(s) to average for the picture at `time`; the main one is last. */
+  private exposure(time: number): FrameSpec[] {
+    const count = this.blur ? Math.max(1, Math.min(16, Math.round(this.blur.samples(time)))) : 1;
+    return Array.from({ length: count }, (_, i) => this.frameAt(time + (this.blur ? (this.blur.shutter / this.fps) * ((count - 1 - i) / count) : 0)));
   }
 
   /** SVG layer in screen coordinates (timeline bar, logo...), never blurred. */
@@ -332,11 +360,12 @@ export class Scene {
       overlay: this.overlays.map((draw) => draw(time)).join(""),
       blur: state.blur ?? 0,
       ...(this.environmentAt && { environment: this.environmentAt(time) }),
+      ...(this.postAt && { post: this.postAt(time) }),
     };
   }
 
   private stage(): StageOptions {
-    return { width: this.width, height: this.height, pixelRatio: this.pixelRatio, background: this.background, glow: this.glow, font: FONT };
+    return { width: this.width, height: this.height, pixelRatio: this.pixelRatio, background: this.background, glow: this.glow, font: FONT, samples: this.samples };
   }
 
   /** Text that appears as if typed, with a blinking cursor. */
@@ -369,7 +398,7 @@ export class Scene {
     await mkdir(dirname(output), { recursive: true });
     const renderer = await FrameRenderer.open(this.stage());
     try {
-      await writeFile(output, await renderer.frame(this.frameAt(time)));
+      await writeFile(output, await renderer.frame(this.exposure(time)));
     } finally {
       await renderer.close();
     }
@@ -382,7 +411,7 @@ export class Scene {
     const last = Math.round(to * this.fps);
     let previous = "";
     for (let i = first; i < last; i++) {
-      const key = JSON.stringify(this.frameAt(i / this.fps));
+      const key = JSON.stringify(this.exposure(i / this.fps));
       if (key !== previous) hash.update(key);
       previous = key;
     }
@@ -438,7 +467,7 @@ export class Scene {
           const elapsed = (Date.now() - started) / 1000;
           onProgress({ frame: i + 1, frames, elapsedSeconds: elapsed, etaSeconds: i > 0 ? (elapsed / i) * (frames - i - 1) : undefined });
         }
-        const spec = this.frameAt((first + i) / this.fps);
+        const spec = this.exposure((first + i) / this.fps);
         const key = JSON.stringify(spec);
         if (key !== lastKey || !lastPng) {
           lastPng = await renderer.frame(spec);
