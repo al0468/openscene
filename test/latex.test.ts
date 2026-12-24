@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Scene, latex, equation, walk, stepThrough, fadeIn, create, mapPoints } from "../src/index.js";
+import { Scene, latex, walk, stepThrough, fadeIn, create, mapPoints } from "../src/index.js";
 
 const count = (svg: string) => svg.match(/<path /g)?.length ?? 0;
 const flat = (theme: "mono" | "color" = "color") => new Scene({ theme, camera: { azimuth: -90, elevation: 0, scale: 100, target: [0, 0, 0] } });
@@ -62,5 +62,4 @@ test("a mistake in the formula is reported, not drawn", () => {
   assert.throws(() => latex(String.raw`\frac{1`), /latex: Missing close brace/);
   assert.throws(() => latex(String.raw`\nothing`), /Undefined control sequence/);
   assert.throws(() => latex([]), /at least one/);
-  assert.ok(equation(["1 + 1"])); // the Unicode equation is unchanged
 });

@@ -15,6 +15,7 @@ test("fighter limbs keep their length and stay above the floor in every pose", (
     }
     for (const p of Object.values(j)) assert.ok(p[2] >= 0.054);
   }
+  assert.ok(fighter.primitives().every((p) => p.kind === "tube"));
 });
 
 test("fighter rejects unordered keys; effects and shots depend only on time", () => {

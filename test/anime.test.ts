@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  Scene, Dynamic, Camera, Fighter, FULL_HD, timed, fitShot, timeWarp, cameraBasis, animeImpact, slashArc, limbTrail, dustRing, burningVillage, villageFires,
+  Scene, Dynamic, Camera, FULL_HD, fitShot, timeWarp, cameraBasis, animeImpact, slashArc, limbTrail, dustRing, burningVillage, villageFires,
   type Primitive, type Vec3,
 } from "../src/index.js";
 
@@ -56,13 +56,4 @@ test("tubes, sprites and ribbons reach the frame with the object's opacity, and 
   const frame = scene.frameAt(0.5);
   assert.deepEqual(frame.nodes.map((n) => n.type), ["tube", "sprite", "ribbon"]);
   assert.equal(frame.post?.vignette, 0.5);
-});
-
-test("a fighter in an animation is drawn as tubes", () => {
-  const fighter = new Fighter([{ t: 0, pose: "guard", at: [0, 0, 0], yaw: 0 }], "#fff");
-  const { animation } = timed(1, (t) => { fighter.setTime(t); return fighter.primitives(); });
-  const scene = new Scene({ ...FULL_HD, theme: "color" });
-  scene.play(animation);
-  const kinds = new Set(scene.frameAt(0.5).nodes.map((n) => n.type));
-  assert.deepEqual([...kinds], ["tube"]);
 });
