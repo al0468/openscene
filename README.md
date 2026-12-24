@@ -425,7 +425,27 @@ scene.play(stepThrough(eq, 2.2, 1.1));   // hold each line 2.2 s, morph for 1.1 
 - **`stepThrough(eq, hold = 2.2, move = 1.1)`** returns one animation that walks through all lines.
 - **`walk(scene, eq, captions, { hold = 3, move = 1.1 })`** does the whole routine: shows the equation, types one caption per step, holds long enough to read, and morphs to the next line. It needs exactly one caption per step.
 - **By hand:** set `eq.state.param` yourself (`1.5` is halfway between the second and third line) or use `animateParam(eq, from, to, seconds)`.
-- Equations are written with Unicode text, not LaTeX.
+- `equation` uses Unicode text. For real typesetting use `latex`, below.
+
+#### LaTeX formulas
+
+`latex(tex, options)` typesets a formula with MathJax and draws it as vector shapes, so it stays sharp at any size. Pass several strings for a formula that changes step by step; `stepThrough` and `walk` work as with `equation`.
+
+```ts
+const roots = latex(
+  [String.raw`x^2 - 5x + 6 = 0`, String.raw`x = \frac{5 \pm \sqrt{25 - 24}}{2}`, String.raw`x = \frac{5 \pm 1}{2}`],
+  { at: [0, 0, 1], size: 46 },
+);
+scene.add(roots);
+scene.play(stepThrough(roots, 2, 1));
+```
+
+- Options are `at`, `size` (1 em in design pixels, default `32`), `color`, `keepColor` and `align`, as for `equation`.
+- Write the source with `String.raw` so backslashes are not doubled.
+- Available: AMS math (matrices, `aligned`, `cases`...), `\ce{}` chemistry, `\textcolor`, `\boldsymbol`, `\cancel`, `\newcommand`, and Vietnamese inside `\text{}`.
+- A mistake in the source throws an error that quotes it.
+- Formulas are drawn flat over the picture, like labels: solids do not hide them. `create` and `typeIn` reveal them shape by shape, without typing sounds.
+- Captions and titles stay plain text; put a `latex` object where you want the formula.
 
 ### Physics: motion models
 
@@ -903,7 +923,7 @@ The tests check the library itself: geometry, camera maths, how frames are compi
 
 ## Limitations
 
-- Formulas are written with Unicode characters; LaTeX is not supported.
+- Captions, titles and `equation` use Unicode characters. LaTeX is available through `latex` only, and does not wrap lines.
 - There is no automatic voice narration.
 - Edges are hidden by the depth buffer: any solid with faces hides lines behind it (spheres included), and hidden parts are dashed.
 - Titles and captions have a fixed size and position, and text does not wrap.
@@ -911,7 +931,7 @@ The tests check the library itself: geometry, camera maths, how frames are compi
 
 ## Roadmap
 
-1. LaTeX formulas and step-by-step solutions
+1. Step-by-step solutions
 2. Cross-sections, distances, and angles between lines and planes
 3. Physics: circuits, optics. Chemistry: reactions. Biology: cell division
 4. Voice-over and subtitles

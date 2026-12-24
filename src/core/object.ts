@@ -41,6 +41,8 @@ export type Primitive =
   | { kind: "voxels"; blocks: readonly VoxelBlock[]; at: Vec3; size?: number; opacity?: number }
   /** A smooth rounded shape swept through points, cel shaded. */
   | { kind: "tube"; points: Vec3[]; radii: number | number[]; color: string; opacity?: number }
+  /** SVG markup pinned to a world point and drawn flat on the screen; `scale` is design pixels per SVG unit. */
+  | { kind: "svg"; at: Vec3; body: string; scale: number; color: string; opacity?: number; keepColor?: boolean }
   /** A generated picture facing the camera, or lying on the ground with `flat`. `size` is in world units. */
   | { kind: "sprite"; at: Vec3; size: number | readonly [number, number]; texture: SpriteTexture; color: string; opacity?: number; rotation?: number; intensity?: number; additive?: boolean; flat?: boolean; depthTest?: boolean }
   /** A strip between two polylines; `alphas` fades it along its length. */

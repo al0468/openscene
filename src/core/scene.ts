@@ -351,13 +351,13 @@ export class Scene {
       .filter(([, life]) => time >= life.from && time < life.until)
       .map(([o]) => o);
     const camera = new Camera(state, this.width, this.height);
-    const { nodes, texts } = compileObjects(visible, camera, this.theme);
+    const { nodes, texts, svg } = compileObjects(visible, camera, this.theme);
     return {
       nodes,
       texts,
       captions: this.captions.filter((c) => time >= c.start && time < c.end).map((c) => this.typed(c, time)),
       camera: camera.toSpec(),
-      overlay: this.overlays.map((draw) => draw(time)).join(""),
+      overlay: svg + this.overlays.map((draw) => draw(time)).join(""),
       blur: state.blur ?? 0,
       ...(this.environmentAt && { environment: this.environmentAt(time) }),
       ...(this.postAt && { post: this.postAt(time) }),

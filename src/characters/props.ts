@@ -18,6 +18,7 @@ export function mapPoints(primitives: Primitive[], map: (p: Vec3) => Vec3): Prim
         return { ...p, at: map(p.at) };
       case "label":
       case "sprite":
+      case "svg":
         return { ...p, at: map(p.at) };
       case "tube":
         return { ...p, points: p.points.map(map) };

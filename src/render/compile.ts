@@ -7,6 +7,8 @@ import type { NodeSpec, TextSpec } from "./spec.js";
 export interface Compiled {
   nodes: NodeSpec[];
   texts: TextSpec[];
+  /** Formulas and other SVG pinned to world points, in screen coordinates. */
+  svg: string;
 }
 
 const MUTED_BACKGROUND = "#1b1a18";
@@ -26,6 +28,7 @@ function ring(center: Vec3, radius: number, towardsEye: Vec3): Vec3[] {
 export function compileObjects(objects: readonly SceneObject[], camera: Camera, theme: Theme): Compiled {
   const nodes: NodeSpec[] = [];
   const texts: TextSpec[] = [];
+  let svg = "";
   const lists = objects.map((o) => o.primitives(camera) as Primitive[]);
   const hasSolids = lists.some((list) => list.some((p) => (p.kind === "mesh" && (p.edges || p.occlude)) || (p.kind === "face" && p.occlude)));
   const mono = theme === "mono";
@@ -56,6 +59,14 @@ export function compileObjects(objects: readonly SceneObject[], camera: Camera, 
           const radii = typeof prim.radii === "number" ? points.map(() => prim.radii as number) : prim.radii;
           if (points.length < 2 || radii.length !== points.length) throw new RangeError("tube needs at least two points and one radius for each");
           nodes.push({ type: "tube", id, points, radii, color: themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity });
+          return;
+        }
+        case "svg": {
+          const at = object.place(prim.at);
+          const c = camera.project(at);
+          if (c.x > 1e6) return;
+          const color = prim.keepColor ? prim.color : themed(prim.color, theme);
+          svg += `<g transform="translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) scale(${prim.scale * camera.magnification(at)})" color="${color}" fill="${color}" stroke="${color}" stroke-width="0" opacity="${(prim.opacity ?? 1) * opacity}">${prim.body}</g>`;
           return;
         }
         case "sprite": {
@@ -137,5 +148,5 @@ export function compileObjects(objects: readonly SceneObject[], camera: Camera, 
       }
     });
   });
-  return { nodes, texts };
+  return { nodes, texts, svg };
 }

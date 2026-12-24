@@ -60,7 +60,7 @@ function layout(text: string, size: number, align: "center" | "left"): Row {
 }
 
 /** Pairs up identical characters between two lines (longest common subsequence, spaces ignored). */
-function match(a: Glyph[], b: Glyph[]): Map<number, number> {
+export function match(a: readonly { char: string }[], b: readonly { char: string }[]): Map<number, number> {
   const ia = a.flatMap((g, i) => (g.char === " " ? [] : [i]));
   const ib = b.flatMap((g, i) => (g.char === " " ? [] : [i]));
   const table = Array.from({ length: ia.length + 1 }, () => new Array<number>(ib.length + 1).fill(0));
@@ -151,8 +151,11 @@ export class Equation extends SceneObject {
 
 export const equation = (steps: string[], options?: EquationOptions): Equation => new Equation(steps, options);
 
+/** Something that changes step by step through `state.param`: an `equation` or a `latex` formula. */
+export type Stepped = SceneObject & { readonly steps: readonly string[] };
+
 /** Walks an equation through all its steps: holds each line, then morphs into the next. */
-export function stepThrough(eq: Equation, hold = 2.2, move = 1.1): Animation {
+export function stepThrough(eq: Stepped, hold = 2.2, move = 1.1): Animation {
   const n = eq.steps.length;
   const segment = hold + move;
   const duration = hold + (n - 1) * segment;
@@ -170,7 +173,7 @@ export function stepThrough(eq: Equation, hold = 2.2, move = 1.1): Animation {
  * Shows an equation and walks it through its steps, with one caption per step.
  * Each step is held at least `hold` seconds, or long enough to type its caption.
  */
-export function walk(scene: Scene, eq: Equation, captions: string[], { hold = 3, move = 1.1 } = {}): void {
+export function walk(scene: Scene, eq: Stepped, captions: string[], { hold = 3, move = 1.1 } = {}): void {
   if (captions.length !== eq.steps.length) throw new Error(`walk: ${eq.steps.length} steps but ${captions.length} captions.`);
   eq.state.param = 0;
   scene.start({ duration: 0.01, introduces: eq, apply: (p) => void (eq.state.opacity = p) });
