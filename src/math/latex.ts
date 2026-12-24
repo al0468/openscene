@@ -164,7 +164,12 @@ export class Latex extends SceneObject {
       const j = pairs.get(i);
       const m = a[i]!;
       if (j === undefined) return put(part, [m[0], m[1], m[2], m[3] - 400 * u], 1 - smooth(clamp(u * 2)));
-      put(part, m.map((v, c) => v + (b[j]![c]! - v) * u) as Matrix, 1);
+      const moved = m.map((v, c) => v + (b[j]![c]! - v) * u) as Matrix;
+      const next = to.parts[j]!;
+      if (next.markup === part.markup) return put(part, moved, 1);
+      // The next line colors this shape differently: blend it in on the way, so it ends in the new color.
+      if (u < 1) put(part, moved, 1);
+      put(next, moved, u);
     });
     const arriving = new Set(pairs.values());
     to.parts.forEach((part, j) => {

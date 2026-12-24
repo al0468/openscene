@@ -63,3 +63,18 @@ test("a mistake in the formula is reported, not drawn", () => {
   assert.throws(() => latex(String.raw`\nothing`), /Undefined control sequence/);
   assert.throws(() => latex([]), /at least one/);
 });
+
+test("a shape shared with the previous step takes the color of the step it arrives in", () => {
+  const scene = flat();
+  const eq = latex([String.raw`a+b`, String.raw`\textcolor{#f87171}{a}+b`]);
+  scene.add(eq).play(stepThrough(eq, 1, 1));
+  const red = (t: number) => scene.frameAt(t).overlay.match(/#f87171/g)?.length ?? 0;
+  assert.equal(red(0.5), 0);
+  assert.ok(red(1.5) > 0, "the color blends in while moving");
+  assert.ok(red(scene.duration) > 0, "the last step keeps its own color");
+  // And back again: the old color must not linger.
+  const back = flat();
+  const undo = latex([String.raw`\textcolor{#f87171}{a}+b`, String.raw`a+b`]);
+  back.add(undo).play(stepThrough(undo, 1, 1));
+  assert.doesNotMatch(back.frameAt(back.duration).overlay, /#f87171/);
+});
