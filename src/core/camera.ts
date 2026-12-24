@@ -60,7 +60,8 @@ export class Camera {
 
     // Camera "up" starts as world z (the scene's vertical), then rolls around the viewing direction.
     const up = new Vector3(0, 0, 1);
-    if (Math.abs(direction.z) > 0.999999) up.set(-Math.sin(a), Math.cos(a), 0).multiplyScalar(-1);
+    // Looking straight down (or up) z cannot be up, so take what it tends to as the elevation approaches ±90°.
+    if (Math.abs(direction.z) > 0.999999) up.set(Math.cos(a), Math.sin(a), 0).multiplyScalar(-Math.sign(direction.z));
     up.applyAxisAngle(direction, ((state.roll ?? 0) * Math.PI) / 180);
     const target = new Vector3(...state.target);
     this.lens.up.copy(up);

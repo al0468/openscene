@@ -441,6 +441,7 @@ scene.play(stepThrough(roots, 2, 1));
 ```
 
 - Options are `at`, `size` (1 em in design pixels, default `32`), `color`, `keepColor` and `align`, as for `equation`.
+- `screen: [x, y]` pins the formula to the frame (design pixels from the top left) instead of a world point, so it stays put while the camera moves. `at` and `moveBy` are then ignored.
 - Write the source with `String.raw` so backslashes are not doubled.
 - Available: AMS math (matrices, `aligned`, `cases`...), `\ce{}` chemistry, `\textcolor`, `\boldsymbol`, `\cancel`, `\newcommand`, and Vietnamese inside `\text{}`.
 - A mistake in the source throws an error that quotes it.

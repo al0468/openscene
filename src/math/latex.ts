@@ -8,6 +8,8 @@ import { match } from "./equation.js";
 export interface LatexOptions {
   /** World point of the formula's middle (or its left end, with `align: "left"`). */
   at?: Vec3;
+  /** Pin to the frame instead: `[x, y]` in design pixels from the top left. The camera and `moveBy` then leave it in place. */
+  screen?: readonly [number, number];
   /** Size of the letters (1 em) in design pixels. Default 32. */
   size?: number;
   color?: string;
@@ -170,7 +172,7 @@ export class Latex extends SceneObject {
       if (!arriving.has(j)) put(part, [m[0], m[1], m[2], m[3] + 400 * (1 - u)], smooth(clamp((u - 0.5) * 2)));
     });
     if (!body) return [];
-    return [{ kind: "svg", at: this.options.at ?? [0, 0, 0], body, scale: (this.options.size ?? 32) / 1000, color: this.options.color ?? "#ffffff", keepColor: this.options.keepColor }];
+    return [{ kind: "svg", at: this.options.at ?? [0, 0, 0], body, scale: (this.options.size ?? 32) / 1000, color: this.options.color ?? "#ffffff", keepColor: this.options.keepColor, screen: this.options.screen }];
   }
 }
 

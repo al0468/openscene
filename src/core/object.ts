@@ -40,17 +40,17 @@ export type Primitive =
   /** A group of textured cubes (Minecraft-style). Blocks fill whole grid cells; `at` moves the whole group, `size` is the world length of one block. */
   | { kind: "voxels"; blocks: readonly VoxelBlock[]; at: Vec3; size?: number; opacity?: number }
   /** A smooth rounded shape swept through points, cel shaded. */
-  | { kind: "tube"; points: Vec3[]; radii: number | number[]; color: string; opacity?: number }
-  /** SVG markup pinned to a world point and drawn flat on the screen; `scale` is design pixels per SVG unit. */
-  | { kind: "svg"; at: Vec3; body: string; scale: number; color: string; opacity?: number; keepColor?: boolean }
+  | { kind: "tube"; points: Vec3[]; radii: number | number[]; color: string; opacity?: number; keepColor?: boolean }
+  /** SVG markup drawn flat on the screen, pinned to the world point `at`, or to the frame position `screen` (design pixels) when given. `scale` is pixels per SVG unit. */
+  | { kind: "svg"; at: Vec3; body: string; scale: number; color: string; opacity?: number; keepColor?: boolean; screen?: readonly [number, number] }
   /** A generated picture facing the camera, or lying on the ground with `flat`. `size` is in world units. */
-  | { kind: "sprite"; at: Vec3; size: number | readonly [number, number]; texture: SpriteTexture; color: string; opacity?: number; rotation?: number; intensity?: number; additive?: boolean; flat?: boolean; depthTest?: boolean }
+  | { kind: "sprite"; at: Vec3; size: number | readonly [number, number]; texture: SpriteTexture; color: string; opacity?: number; rotation?: number; intensity?: number; additive?: boolean; flat?: boolean; depthTest?: boolean; keepColor?: boolean }
   /** A strip between two polylines; `alphas` fades it along its length. */
-  | { kind: "ribbon"; left: Vec3[]; right: Vec3[]; color: string; opacity?: number; alphas?: number[]; intensity?: number; additive?: boolean; depthTest?: boolean }
+  | { kind: "ribbon"; left: Vec3[]; right: Vec3[]; color: string; opacity?: number; alphas?: number[]; intensity?: number; additive?: boolean; depthTest?: boolean; keepColor?: boolean }
   /** `occlude`: the face hides what is behind it (faces of solids). */
   | { kind: "face"; points: Vec3[]; color: string; opacity: number; keepColor?: boolean; occlude?: boolean }
   /** `solid`: filled (light sources, particles) even in the mono theme. */
-  | { kind: "ball"; center: Vec3; radius: number; color: string; solid?: boolean; opacity?: number }
+  | { kind: "ball"; center: Vec3; radius: number; color: string; solid?: boolean; opacity?: number; keepColor?: boolean }
   | {
       kind: "label";
       at: Vec3;

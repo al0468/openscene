@@ -58,22 +58,28 @@ export function compileObjects(objects: readonly SceneObject[], camera: Camera, 
           const points = prim.points.map((p) => object.place(p));
           const radii = typeof prim.radii === "number" ? points.map(() => prim.radii as number) : prim.radii;
           if (points.length < 2 || radii.length !== points.length) throw new RangeError("tube needs at least two points and one radius for each");
-          nodes.push({ type: "tube", id, points, radii, color: themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity });
+          nodes.push({ type: "tube", id, points, radii, color: prim.keepColor ? prim.color : themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity });
           return;
         }
         case "svg": {
-          const at = object.place(prim.at);
-          const c = camera.project(at);
-          if (c.x > 1e6) return;
+          let [x, y] = prim.screen ?? [0, 0];
+          let scale = prim.scale;
+          if (!prim.screen) {
+            const at = object.place(prim.at);
+            const c = camera.project(at);
+            if (c.x > 1e6) return;
+            [x, y] = [c.x, c.y];
+            scale *= camera.magnification(at);
+          }
           const color = prim.keepColor ? prim.color : themed(prim.color, theme);
-          svg += `<g transform="translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) scale(${prim.scale * camera.magnification(at)})" color="${color}" fill="${color}" stroke="${color}" stroke-width="0" opacity="${(prim.opacity ?? 1) * opacity}">${prim.body}</g>`;
+          svg += `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale})" color="${color}" fill="${color}" stroke="${color}" stroke-width="0" opacity="${(prim.opacity ?? 1) * opacity}">${prim.body}</g>`;
           return;
         }
         case "sprite": {
           const size = typeof prim.size === "number" ? ([prim.size, prim.size] as const) : prim.size;
           nodes.push({
             type: "sprite", id, position: object.place(prim.at), size, rotation: prim.rotation ?? 0, texture: prim.texture,
-            color: themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity, intensity: prim.intensity ?? 1,
+            color: prim.keepColor ? prim.color : themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity, intensity: prim.intensity ?? 1,
             additive: !!prim.additive, flat: !!prim.flat, depthTest: prim.depthTest !== false,
           });
           return;
@@ -83,7 +89,7 @@ export function compileObjects(objects: readonly SceneObject[], camera: Camera, 
           if (prim.left.length < 2) return;
           nodes.push({
             type: "ribbon", id, left: prim.left.map((p) => object.place(p)), right: prim.right.map((p) => object.place(p)),
-            alphas: prim.alphas ?? prim.left.map(() => 1), color: themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity,
+            alphas: prim.alphas ?? prim.left.map(() => 1), color: prim.keepColor ? prim.color : themed(prim.color, theme), opacity: (prim.opacity ?? 1) * opacity,
             intensity: prim.intensity ?? 1, additive: !!prim.additive, depthTest: prim.depthTest !== false,
           });
           return;
@@ -103,11 +109,12 @@ export function compileObjects(objects: readonly SceneObject[], camera: Camera, 
           const center = object.place(prim.center);
           const radius = prim.radius * progress;
           const alpha = (prim.opacity ?? 1) * opacity;
-          const hollow = mono && !prim.solid;
+          const plain = mono && !prim.keepColor;
+          const hollow = plain && !prim.solid;
           nodes.push({
             type: "mesh", id, geometry: { kind: "sphere", radius }, position: center,
-            color: hollow ? MUTED_BACKGROUND : mono ? "#ffffff" : prim.color,
-            opacity: alpha, shading: mono && prim.solid ? "flat" : "lit",
+            color: hollow ? MUTED_BACKGROUND : plain ? "#ffffff" : prim.color,
+            opacity: alpha, shading: plain && prim.solid ? "flat" : "lit",
           });
           if (hollow) nodes.push({ type: "line", id: `${id}r`, points: ring(center, radius, camera.viewDirection(center)), color: "#ffffff", width: 2, opacity: alpha, depthTest: false });
           return;
