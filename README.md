@@ -715,17 +715,26 @@ scene.add(river);                                 // plays while the river is on
 
 | Ambient (any length) | One-shot |
 | --- | --- |
-| `stream`, `waves`, `rain`, `wind`, `fire`, `birds`, `space`, `draw`, `tape`, `correction`, `pencil`, `engine`, `hum`, `fizz`, `heartbeat`, `night`, `gallop`, `rustle`, `tick` | `key`, `drum`, `gong`, `cannon`, `thunder`, `sword`, `splash`, `whoosh`, `ping`, `rifle`, `explosion`, `rocket`, `shout`, `correct`, `strike`, `snap`, `thud`, `spring`, `spark`, `drip`, `ignite`, `pop`, `page`, `horn`, `stamp`, `warp`, `twinkle`, `swell`, `chirp` |
+| `stream`, `waves`, `rain`, `wind`, `fire`, `birds`, `space`, `draw`, `tape`, `correction`, `pencil`, `engine`, `hum`, `fizz`, `heartbeat`, `night`, `gallop`, `rustle`, `clock` | `key`, `click`, `drum`, `gong`, `cannon`, `thunder`, `sword`, `splash`, `whoosh`, `ping`, `rifle`, `explosion`, `rocket`, `shout`, `correct`, `strike`, `snap`, `thud`, `spring`, `spark`, `drip`, `ignite`, `pop`, `page`, `horn`, `stamp`, `warp`, `twinkle`, `swell`, `chirp` |
 
-By subject: math `correct` (answer found), `strike` (cross out), `snap` (line into place); physics `thud`, `spring`, `tick`, `hum`, `spark`; chemistry `fizz`, `drip`, `ignite`; biology `heartbeat`, `pop`, `night`; history `page`, `gallop`, `horn`, `rustle` (map), `stamp` (seal); space and relativity `warp` (spacetime bends), `twinkle` (stars appear), `swell` (a dramatic reveal), `chirp` (gravitational waves, stylized), plus `space`, `whoosh`, `hum`, `ping`.
+By subject: math `correct` (answer found), `strike` (cross out), `snap` (line into place); physics `thud`, `spring`, `click`, `clock`, `hum`, `spark`; chemistry `fizz`, `drip`, `ignite`; biology `heartbeat`, `pop`, `night`; history `page`, `gallop`, `horn`, `rustle` (map), `stamp` (seal); space and relativity `warp` (spacetime bends), `twinkle` (stars appear), `swell` (a dramatic reveal), `chirp` (gravitational waves, stylized), plus `space`, `whoosh`, `hum`, `ping`.
 
 | `sfx` option | Meaning |
 | --- | --- |
 | `start` | Absolute time in seconds (default: the current time). |
 | `volume` | `1` is the default loudness. |
-| `duration` | How long an ambient sound plays (default: until the end). |
+| `duration` | How long an ambient sound plays (default: until the end of the video). |
 | `every` | Repeat a one-shot sound every N seconds. |
 | `pitch` | Pitch of a one-shot sound: `2` is one octave higher. |
+
+**Ambient sounds without `duration` play until the end of the video**, so two of them stack up. Give a `duration` to every ambient sound that should stop. A warning is printed when such a sound overlaps another of the same name.
+
+For a single tick use the one-shot `click` (`{ every: 1, duration: 5 }` repeats it, `{ pitch: 0.77 }` gives the "tock"). `clock` is the running tick-tock. `tick` is its old name, still accepted:
+
+```ts
+scene.sfx("click");                               // one tick
+scene.sfx("clock", { duration: 3 });              // tick-tock for 3 seconds
+```
 
 `scene.draw(object, seconds)` uses the quiet `pencil` sound. Other stroke sounds are `correction`, `tape` and `draw`.
 

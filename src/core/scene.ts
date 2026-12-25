@@ -12,8 +12,8 @@ import type { CaptionSpec, EnvironmentSpec, FrameSpec, PostSpec, StageOptions } 
 import { addAudio, checkTrack, type AudioTrack } from "../render/audio.js";
 import { concatVideos, encodeFrames } from "../render/video.js";
 import { create, fadeOut, type Animation } from "./animation.js";
-import { mixSounds, type SoundCue, type SoundOptions } from "../audio/mix.js";
-import { SOUND_NAMES, toWav, type SoundName } from "../audio/synth.js";
+import { mixSounds, soundWarnings, type SoundCue, type SoundOptions } from "../audio/mix.js";
+import { canonicalSound, SOUND_NAMES, toWav, type SoundName } from "../audio/synth.js";
 import { Camera, type CameraState } from "./camera.js";
 import type { SceneObject } from "./object.js";
 
@@ -288,9 +288,13 @@ export class Scene {
     return times;
   }
 
+  private isMuted(name: SoundName): boolean {
+    return [...this.muted].some((m) => m !== "typing" && canonicalSound(m as SoundName) === canonicalSound(name));
+  }
+
   private hasEffects(): boolean {
     const attached = [...this.objects.keys()].flatMap((o) => o.sounds);
-    return this.keyVolume > 0 || [...this.cues, ...attached].some((cue) => !this.muted.has(cue.name));
+    return this.keyVolume > 0 || [...this.cues, ...attached].some((cue) => !this.isMuted(cue.name));
   }
 
   /** All sound effects as a WAV file, or undefined when the scene has none. */
@@ -302,8 +306,9 @@ export class Scene {
         duration: Math.min(sound.duration ?? Infinity, Math.min(life.until, total) - life.from),
       })),
     );
-    const cues = [...this.cues, ...attached].filter((cue) => !this.muted.has(cue.name));
+    const cues = [...this.cues, ...attached].filter((cue) => !this.isMuted(cue.name));
     if (!cues.length && !this.keyVolume) return undefined;
+    for (const warning of soundWarnings(total, cues)) console.warn(`openscene: ${warning}`);
     return toWav(mixSounds(total, cues, this.keyVolume ? this.keystrokes() : [], this.keyVolume));
   }
 

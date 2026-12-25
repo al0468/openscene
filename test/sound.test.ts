@@ -4,7 +4,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Scene, cube, label, typeIn, withSound, synthesize, SOUND_NAMES, SAMPLE_RATE } from "../src/index.js";
+import { Scene, cube, label, typeIn, withSound, synthesize, SOUND_NAMES, SAMPLE_RATE, type SoundName } from "../src/index.js";
+import { mixSounds, soundWarnings } from "../src/audio/mix.js";
 
 const peak = (data: ArrayLike<number>, from = 0, to = data.length) => {
   let max = 0;
@@ -78,4 +79,38 @@ test("the chirp climbs in pitch before the merger and the warp lasts about three
   const warp = synthesize("warp");
   assert.ok(Math.abs(warp.length / SAMPLE_RATE - 3.2) < 0.01);
   assert.ok(peak(warp, 0, Math.round(0.05 * SAMPLE_RATE)) < peak(warp, Math.round(0.8 * SAMPLE_RATE), Math.round(1.4 * SAMPLE_RATE)));
+});
+
+test("click is a single tick; tick is the old name of clock", () => {
+  assert.ok(synthesize("click", 10, 1).length < 0.1 * SAMPLE_RATE);
+  assert.deepEqual(synthesize("tick", 3, 2), synthesize("clock", 3, 2));
+});
+
+test("a short clock keeps its first tick at full loudness", () => {
+  const raw = synthesize("clock", 2, 1);
+  for (const name of ["clock", "tick"] as const) {
+    const mixed = mixSounds(3, [{ name, start: 0, duration: 2 }], [], 0);
+    assert.deepEqual(mixed.slice(0, 0.05 * SAMPLE_RATE), raw.slice(0, 0.05 * SAMPLE_RATE));
+    assert.equal(peak(mixed, 2 * SAMPLE_RATE), 0);
+  }
+});
+
+test("warns when ambient sounds without duration pile up", () => {
+  const cue = (name: SoundName, start: number, duration?: number) => ({ name, start, ...(duration ? { duration } : {}) });
+  assert.match(soundWarnings(10, [cue("tick", 1), cue("tick", 3), cue("tick", 5)]).join(), /at 1\.00s has no duration.*3\.00s.*"click"/);
+  assert.equal(soundWarnings(10, [cue("clock", 1), cue("tick", 3)]).length, 1);
+  assert.equal(soundWarnings(10, [cue("rain", 0), cue("rain", 4, 2)]).length, 1);
+  assert.match(soundWarnings(10, [cue("tick", 1)]).join(), /running clock/);
+  // Intended uses stay silent: one background, timed crossfades, a timed cue before an open one, one-shots.
+  assert.deepEqual(soundWarnings(10, [cue("rain", 0), cue("clock", 0), cue("waves", 0, 5), cue("waves", 4), cue("click", 1), cue("click", 2)]), []);
+});
+
+test("muting tick or clock silences both names", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "openscene-"));
+  for (const [muted, played] of [["tick", "clock"], ["clock", "tick"]] as const) {
+    const scene = new Scene({ mute: [muted] });
+    scene.sfx(played, { duration: 1 }).wait(1);
+    assert.equal(await scene.soundtrack(join(dir, "fx.wav")), false);
+  }
+  rmSync(dir, { recursive: true, force: true });
 });

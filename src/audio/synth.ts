@@ -531,16 +531,23 @@ function stamp(random: Random): Float32Array {
   return level(out, 0.75);
 }
 
-/** A clock ticking and tocking every half second. */
-function tick(seconds: number, random: Random): Float32Array {
+/** The mechanical click of a clock hand; `pitch` in Hz separates "tick" from "tock". */
+function clockClick(pitch: number, random: Random): Float32Array {
+  const out = level(filter(burst(0.03, 220, random), "bandpass", pitch, 3), 0.6);
+  mixInto(out, tone(0.05, pitch, pitch * 0.9, 90, 0.0005), 0, 0.5);
+  return out;
+}
+
+/** A running clock: tick, tock, every half second for as long as it lasts. */
+function clock(seconds: number, random: Random): Float32Array {
   const out = buffer(seconds);
-  for (let n = 0, at = 0; at < seconds; n++, at += 0.5) {
-    const f = n % 2 ? 1700 : 2200;
-    const click = level(filter(burst(0.03, 220, random), "bandpass", f, 3), 0.6);
-    mixInto(click, tone(0.05, f, f * 0.9, 90, 0.0005), 0, 0.5);
-    mixInto(out, click, at);
-  }
+  for (let n = 0, at = 0; at < seconds; n++, at += 0.5) mixInto(out, clockClick(n % 2 ? 1700 : 2200, random), at);
   return level(out, 0.6);
+}
+
+/** One single clock tick. Repeat it with `every`, or lower `pitch` for the "tock". */
+function click(random: Random): Float32Array {
+  return level(clockClick(2200, random), 0.6);
 }
 
 // ───────────── Space and relativity ─────────────
@@ -604,12 +611,14 @@ function chirp(): Float32Array {
   return level(out, 0.5);
 }
 
-const AMBIENT = { stream, waves, rain, wind, fire, birds, space, draw, tape, correction, pencil, engine, hum, fizz, heartbeat, night, gallop, rustle, tick };
-const ONE_SHOT = { key, drum, gong, cannon, thunder, sword, splash, whoosh, ping, rifle, explosion, rocket, shout, correct, strike, snap, thud, spring, spark, drip, ignite, pop, page, horn, stamp, warp, twinkle, swell, chirp };
+const AMBIENT = { stream, waves, rain, wind, fire, birds, space, draw, tape, correction, pencil, engine, hum, fizz, heartbeat, night, gallop, rustle, clock, tick: clock };
+const ONE_SHOT = { key, click, drum, gong, cannon, thunder, sword, splash, whoosh, ping, rifle, explosion, rocket, shout, correct, strike, snap, thud, spring, spark, drip, ignite, pop, page, horn, stamp, warp, twinkle, swell, chirp };
 
 export type SoundName = keyof typeof AMBIENT | keyof typeof ONE_SHOT;
 export const SOUND_NAMES = [...Object.keys(AMBIENT), ...Object.keys(ONE_SHOT)] as SoundName[];
 export const isAmbient = (name: SoundName): boolean => name in AMBIENT;
+/** The name a sound is known by: `tick` is the old name of `clock`. */
+export const canonicalSound = (name: SoundName): SoundName => (name === "tick" ? "clock" : name);
 
 /**
  * Synthesizes a sound as mono samples at 48 kHz.

@@ -1,6 +1,6 @@
 {
   "name": "openscene",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "Create visual explainer videos (math, physics, astronomy, biology, chemistry, history) with TypeScript and three.js",
   "type": "module",
   "main": "dist/src/index.js",

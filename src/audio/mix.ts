@@ -1,9 +1,9 @@
-import { isAmbient, mixInto, SAMPLE_RATE, synthesize, type SoundName } from "./synth.js";
+import { canonicalSound, isAmbient, mixInto, SAMPLE_RATE, synthesize, type SoundName } from "./synth.js";
 
 export interface SoundOptions {
   /** 1 = default loudness. */
   volume?: number;
-  /** Length of an ambient sound in seconds (default: until the end). */
+  /** Length of an ambient sound in seconds (default: until the end of the video). */
   duration?: number;
   /** Repeat a one-shot sound every N seconds. */
   every?: number;
@@ -16,12 +16,32 @@ export interface SoundCue extends SoundOptions {
   start: number;
 }
 
-function ramp(data: Float32Array, seconds: number): void {
-  const n = Math.min(Math.round(seconds * SAMPLE_RATE), Math.floor(data.length / 2));
-  for (let i = 0; i < n; i++) {
-    data[i]! *= i / n;
-    data[data.length - 1 - i]! *= i / n;
+function ramp(data: Float32Array, fadeIn: number, fadeOut = fadeIn): void {
+  const samples = (seconds: number) => Math.min(Math.round(seconds * SAMPLE_RATE), Math.floor(data.length / 2));
+  for (let i = 0, n = samples(fadeIn); i < n; i++) data[i]! *= i / n;
+  for (let i = 0, n = samples(fadeOut); i < n; i++) data[data.length - 1 - i]! *= i / n;
+}
+
+/** Likely mistakes with ambient sounds that have no `duration`, at most one message per sound. */
+export function soundWarnings(total: number, cues: SoundCue[]): string[] {
+  const byName = new Map<SoundName, SoundCue[]>();
+  for (const cue of cues) {
+    if (!isAmbient(cue.name) || cue.start >= total) continue;
+    const name = canonicalSound(cue.name);
+    byName.set(name, [...(byName.get(name) ?? []), cue]);
   }
+  const warnings: string[] = [];
+  for (const [name, list] of byName) {
+    list.sort((a, b) => a.start - b.start);
+    const open = list.findIndex((cue) => cue.duration === undefined);
+    const hint = name === "clock" ? ` For a single tick use "click".` : "";
+    if (open >= 0 && open < list.length - 1) {
+      warnings.push(`"${list[open]!.name}" at ${list[open]!.start.toFixed(2)}s has no duration, so it plays until the end and piles up with the next one at ${list[open + 1]!.start.toFixed(2)}s. Give each a duration.${hint}`);
+    } else if (open >= 0 && list[open]!.name === "tick") {
+      warnings.push(`"tick" at ${list[open]!.start.toFixed(2)}s is a running clock and plays until the end. Give it a duration, or call it "clock" if that is what you want.${hint}`);
+    }
+  }
+  return warnings;
 }
 
 /** Changes pitch (and length) by resampling. */
@@ -44,8 +64,9 @@ export function mixSounds(total: number, cues: SoundCue[], keys: number[], keyVo
     if (end <= cue.start) return;
     if (isAmbient(cue.name)) {
       const data = synthesize(cue.name, end - cue.start, i + 1);
-      const stroke = ["draw", "tape", "correction", "pencil"].includes(cue.name);
-      ramp(data, stroke ? 0.012 : 0.8);
+      // A clock starts with its click, so any fade-in would swallow the first tick.
+      if (canonicalSound(cue.name) === "clock") ramp(data, 0, 0.012);
+      else ramp(data, ["draw", "tape", "correction", "pencil"].includes(cue.name) ? 0.012 : 0.8);
       mixInto(out, data, cue.start, cue.volume ?? 1);
     } else {
       const data = repitch(synthesize(cue.name, 0, i + 1), cue.pitch ?? 1);
