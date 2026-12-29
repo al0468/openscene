@@ -342,7 +342,7 @@ A **primitive** is the smallest thing the renderer draws:
 | `path` | `points`, `color`, `width?`, `dashed?`, `autoHide?` (default true: dashed when hidden by a solid), `arrow?`, `opacity?`, `keepColor?` |
 | `face` | `points`, `color`, `opacity`, `occlude?` (hides what is behind it), `keepColor?` |
 | `ball` | `center`, `radius`, `color`, `solid?` (filled even in mono), `opacity?` |
-| `mesh` | `geometry` (`sphere`, `box`, `cylinder`, `torus`), `at`, `rotation?`, `scale?`, `color`, `opacity?`, `shading?` (`lit` or `flat`), `edges?` (draws textbook line art: visible edges solid, hidden dashed), `keepColor?` |
+| `mesh` | `geometry` (`sphere`, `globe`, `box`, `cylinder`, `torus`), `material?` (see [Textures](#textures-sky-and-lights)), `at`, `rotation?`, `scale?`, `color`, `opacity?`, `shading?` (`lit` or `flat`), `edges?` (draws textbook line art: visible edges solid, hidden dashed), `keepColor?` |
 | `label` | `at`, `text`, `color`, `size?`, `dx?` and `dy?` (pixel offset), `opacity?`, `keepColor?`, `fixed?` |
 
 Attach a sound to an object with `withSound(object, name, options)`: it plays while the object is on screen.
@@ -375,6 +375,30 @@ scene.environment((t) => ({
 ```
 
 `material`: `texture` (`paper`, `layers`, `wood`, `earth`, `moon`, `windows`; drawn in code), `repeat`, `roughness`, `emissive`, `halo` (atmosphere rim for a sphere) and `shadow`. Use `theme: "color"` to keep the colors.
+
+#### Your own pictures and globes
+
+`textureImage()` turns a picture into something `material.image` can wrap onto a mesh. It takes a PNG, JPEG or WebP file, a base64 data URI, or raw pixels (`{ width, height, data }`, RGB or RGBA bytes, first row at the top).
+
+The `globe` geometry is a smooth sphere with its poles on the z axis, made for equirectangular maps: longitude -180..180 from left to right, latitude 90..-90 from top to bottom. `latLon(latitude, longitude, radius)` gives the point at a place on it, for markers and lines.
+
+```ts
+const data = new Uint8Array(720 * 360 * 3);                     // fill it from your own data
+const map = textureImage({ width: 720, height: 360, data });
+
+const earth = new Dynamic(() => [
+  { kind: "mesh", geometry: { kind: "globe", radius: 2 }, at: [0, 0, 0], color: "#ffffff", material: { image: map } },
+  { kind: "ball", center: latLon(10.8, 106.7, 2.02), radius: 0.03, color: "#ffffff", solid: true },
+]);
+```
+
+- **Colors.** `color` tints the picture (`#ffffff` leaves it as it is), in both themes. The default `lit` shading follows the lights, so there is a day side and a night side. `shading: "flat"` shows the exact colors of the picture.
+- **Transparency.** See-through pixels stay see-through (clouds on a slightly larger globe).
+- **A map that changes.** Return a different `TextureImage` from a `Dynamic`. Make each one once and keep it if it comes back, because a render may ask for the same frame twice. At 1080p without a GPU, a 1440×720 map that changes on every frame adds about 0.1 s per frame.
+- **Turning.** `rotation: [0, 0, spin]` (radians) spins the globe about its axis. Turn markers with it: `rotateZ(latLon(...), degrees)`.
+- **Far side.** Lines on the surface are hidden behind the globe by themselves. Labels are drawn over everything, so leave them out when `camera.viewDirection(point)` points away from the point's side of the globe.
+
+`examples/globe.ts` puts these together: a made-up planet whose sea rises.
 
 ## Subjects
 
@@ -895,6 +919,7 @@ and `captionMargin`, and keep important things away from the edges, especially t
 | `history-physics.ts` | 1000 years of physics |
 | `sound.ts` | Sound effects demo |
 | `solids-3d.ts` | Drawing a cube edge by edge, with sound |
+| `globe.ts` | A map computed in code on a turning globe, changing with time |
 
 `npm run examples` renders all of them into `out/examples/`. Use `PIXEL_RATIO=0.5` for a quick draft.
 

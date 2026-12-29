@@ -14,12 +14,19 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { tileAtlas, voxelGeometry } from "./atlas.js";
 import { panoramaTexture, spriteTexture } from "./sprites.js";
 import { FINISH_SHADER, shapeTube, tubeGeometry } from "./shapes.js";
-import { proceduralTexture, skyTexture } from "./textures.js";
+import { imageTexture, proceduralTexture, skyTexture, type LoadedImage } from "./textures.js";
 import type { VoxelBlock } from "../../core/blocks.js";
-import type { CameraSpec, CaptionSpec, FrameSpec, GeometrySpec, LineSpec, MeshSpec, EnvironmentSpec, PostSpec, RibbonSpec, SpriteSpec, StageOptions, TextSpec, TubeSpec, VoxelSpec } from "../spec.js";
+import type { CameraSpec, CaptionSpec, FrameSpec, GeometrySpec, LineSpec, MeshSpec, EnvironmentSpec, ImageSpec, PostSpec, RibbonSpec, SpriteSpec, StageOptions, TextSpec, TubeSpec, VoxelSpec } from "../spec.js";
 
 /** Blending happens in linear light, so an sRGB-looking opacity needs this correction to match the old look. */
 const alpha = (o: number): number => Math.pow(Math.max(0, Math.min(1, o)), 2.2);
+
+/** Turns blending on or off. three.js builds another shader for it, so it has to be told. */
+function blend(material: THREE.Material, transparent: boolean): void {
+  if (material.transparent === transparent) return;
+  material.transparent = transparent;
+  material.needsUpdate = true;
+}
 
 interface Entry { object: THREE.Object3D; kind: string; signature: string; dispose: () => void }
 
@@ -35,6 +42,8 @@ class Stage {
   private readonly captionLayer = document.createElement("div");
   private readonly overlayLayer = document.createElement("div");
   private readonly textNodes = new Map<string, HTMLDivElement>();
+  /** Pictures sent by the Node side, oldest first. `variants` are copies with another repeat. */
+  private readonly images = new Map<string, LoadedImage & { variants: Map<string, THREE.Texture> }>();
   private readonly pixelWidth: number;
   private readonly pixelHeight: number;
   private readonly lightRig = new THREE.Group();
@@ -99,6 +108,43 @@ class Stage {
   }
 
   private k(): number { return this.options.pixelRatio; }
+
+  /** Which of these pictures still have to be sent. Old ones are dropped once the cache holds too many pixels. */
+  missing(keys: string[]): string[] {
+    const wanted = new Set(keys);
+    let pixels = [...this.images.values()].reduce((sum, i) => sum + i.pixels, 0);
+    for (const [key, image] of this.images) {
+      if (pixels <= 32e6) break;
+      if (wanted.has(key)) continue;
+      pixels -= image.pixels;
+      image.texture.dispose();
+      image.variants.forEach((v) => v.dispose());
+      this.images.delete(key);
+    }
+    return keys.filter((key) => !this.images.has(key));
+  }
+
+  async load(images: Record<string, ImageSpec>): Promise<void> {
+    for (const [key, spec] of Object.entries(images)) this.images.set(key, { ...(await imageTexture(spec)), variants: new Map() });
+  }
+
+  private image(key: string, repeat: readonly [number, number] = [1, 1]): { texture: THREE.Texture; alpha: boolean } {
+    const image = this.images.get(key);
+    if (!image) throw new Error(`openscene: picture ${key} was not loaded`);
+    this.images.delete(key); // move to the newest end
+    this.images.set(key, image);
+    if (repeat[0] === 1 && repeat[1] === 1) return image;
+    const id = repeat.join(",");
+    let texture = image.variants.get(id);
+    if (!texture) {
+      texture = image.texture.clone();
+      texture.repeat.set(repeat[0], repeat[1]);
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.needsUpdate = true;
+      image.variants.set(id, texture);
+    }
+    return { texture, alpha: image.alpha };
+  }
 
   private environment(env: EnvironmentSpec | undefined): void {
     this.lightRig.visible = !env?.lights;
@@ -290,6 +336,8 @@ class Stage {
   private geometry(spec: GeometrySpec): THREE.BufferGeometry {
     switch (spec.kind) {
       case "sphere": return new THREE.SphereGeometry(1, 40, 24);
+      // Turned so that the poles lie on z (the scene's up) and the middle of the map faces +x.
+      case "globe": return new THREE.SphereGeometry(1, 128, 64).rotateX(Math.PI / 2);
       case "box": return new THREE.BoxGeometry(1, 1, 1);
       case "cylinder": return new THREE.CylinderGeometry(spec.radiusTop, spec.radiusBottom, spec.height, 36).rotateX(Math.PI / 2);
       case "torus": return new THREE.TorusGeometry(spec.radius, spec.tube, 20, 64);
@@ -323,22 +371,25 @@ class Stage {
   private mesh(spec: MeshSpec, used: Set<string>): void {
     const g = spec.geometry;
     const polygon = g.kind === "polygon";
-    const signature = JSON.stringify(g.kind === "sphere" ? { kind: "sphere" } : g.kind === "box" ? { kind: "box" } : g) + spec.shading + !!spec.edges + !!spec.occlude + JSON.stringify(spec.material ?? 0);
+    const picture = spec.material?.image;
+    // The key of a picture is left out: a changing map swaps the texture and keeps the mesh.
+    const signature = JSON.stringify(g.kind === "sphere" || g.kind === "globe" || g.kind === "box" ? { kind: g.kind } : g) + spec.shading + !!spec.edges + !!spec.occlude + JSON.stringify(spec.material ? { ...spec.material, image: !!picture } : 0);
     const e = this.entry(spec.id, "mesh", signature, () => {
       const group = new THREE.Group();
       const geometry = this.geometry(g);
       const look = spec.material;
-      const map = look?.texture ? proceduralTexture(look.texture, look.repeat) : null;
+      const own = picture ? this.image(picture, look?.repeat).texture : null;
+      const map = own ?? (look?.texture ? proceduralTexture(look.texture, look.repeat) : null);
       const material = look?.halo
         ? haloMaterial()
         : spec.shading === "lit"
-        ? new THREE.MeshStandardMaterial({ transparent: true, roughness: look?.roughness ?? 0.45, metalness: 0, side: look ? THREE.FrontSide : THREE.DoubleSide, map })
-        : new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: !!spec.edges || !!spec.occlude, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
+        ? new THREE.MeshStandardMaterial({ transparent: true, roughness: look?.roughness ?? (own ? 1 : 0.45), metalness: 0, side: look ? THREE.FrontSide : THREE.DoubleSide, map })
+        : new THREE.MeshBasicMaterial({ map: own, transparent: true, side: THREE.DoubleSide, depthWrite: !!spec.edges || !!spec.occlude, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
       const mesh = new THREE.Mesh(geometry, material);
       mesh.castShadow = mesh.receiveShadow = !!look?.shadow;
       group.add(mesh);
       const disposables: { dispose: () => void }[] = [geometry, material];
-      if (map) disposables.push(map);
+      if (map && !own) disposables.push(map); // your own pictures belong to the cache
       if (spec.edges) {
         const edgeGeometry = new LineGeometry();
         const base = new THREE.EdgesGeometry(geometry, 25);
@@ -361,10 +412,17 @@ class Stage {
     } else {
       material.color.set(spec.color);
       material.opacity = alpha(spec.opacity);
+      let seeThrough = false;
+      if (picture) {
+        const own = this.image(picture, spec.material!.repeat);
+        material.map = own.texture;
+        seeThrough = own.alpha;
+      }
       if (spec.material) {
         // Opaque solids must not be sorted as glass, or stacked sheets flicker.
-        material.transparent = spec.opacity < 0.999;
-        material.depthWrite = spec.opacity >= 0.999;
+        const solid = spec.opacity >= 0.999 && !seeThrough;
+        blend(material, !solid);
+        material.depthWrite = solid;
       }
       if (material instanceof THREE.MeshStandardMaterial && spec.material?.emissive) {
         material.emissive.set(spec.color);
@@ -376,7 +434,7 @@ class Stage {
       group.position.set(...spec.position);
       group.rotation.set(...(spec.rotation ?? [0, 0, 0]));
       const s = spec.scale ?? [1, 1, 1];
-      const base = g.kind === "sphere" ? [g.radius, g.radius, g.radius] : g.kind === "box" ? [g.size[0], g.size[1], g.size[2]] : [1, 1, 1];
+      const base = g.kind === "sphere" || g.kind === "globe" ? [g.radius, g.radius, g.radius] : g.kind === "box" ? [g.size[0], g.size[1], g.size[2]] : [1, 1, 1];
       group.scale.set(s[0] * base[0]!, s[1] * base[1]!, s[2] * base[2]!);
     }
     if (spec.edges) {
@@ -408,7 +466,7 @@ class Stage {
     const material = body.material as THREE.MeshStandardMaterial;
     material.color.set(spec.color);
     material.opacity = spec.opacity;
-    material.transparent = spec.opacity < 0.999;
+    blend(material, spec.opacity < 0.999);
   }
 
   private sprite(spec: SpriteSpec, used: Set<string>): void {
@@ -575,4 +633,6 @@ let stage: Stage | undefined;
   init(options: StageOptions) { stage = new Stage(options); },
   render(frame: FrameSpec) { stage!.render(frame); },
   blur(frames: FrameSpec[]) { stage!.blur(frames); },
+  missing(keys: string[]) { return stage!.missing(keys); },
+  load(images: Record<string, ImageSpec>) { return stage!.load(images); },
 };

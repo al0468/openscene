@@ -65,6 +65,15 @@ export const dimension = (a: Vec3, b: Vec3, text: string, offset: Vec3 = [0, 0, 
   ]);
 };
 
+/**
+ * The point at a latitude (north) and longitude (east), in degrees, on a `globe` of this radius centred on the origin.
+ * Use a radius slightly above the globe's to draw on its surface.
+ */
+export const latLon = (latitude: number, longitude: number, radius = 1): Vec3 => {
+  const lat = (latitude * Math.PI) / 180, lon = (longitude * Math.PI) / 180;
+  return [radius * Math.cos(lat) * Math.cos(lon), radius * Math.cos(lat) * Math.sin(lon), radius * Math.sin(lat)];
+};
+
 /** Oxyz coordinate axes. */
 export const axes = (length = 3, color = "#94a3b8"): SceneObject =>
   new Static(

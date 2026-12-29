@@ -2,6 +2,8 @@
  * Everything the browser needs to draw one frame. It is plain JSON: the Node side evaluates the scene at a
  * time, and the page (three.js) only draws what it is told. Coordinates are world units (x right, z up).
  */
+import type { TextureImage } from "./image.js";
+
 export type V3 = readonly [number, number, number];
 
 export interface CameraSpec {
@@ -19,6 +21,8 @@ export interface CameraSpec {
 
 export type GeometrySpec =
   | { kind: "sphere"; radius: number }
+  /** A smooth sphere with its poles on the z axis, for latitude–longitude maps: longitude 0 faces +x, 90° east faces +y. */
+  | { kind: "globe"; radius: number }
   | { kind: "box"; size: V3 }
   | { kind: "cylinder"; radiusTop: number; radiusBottom: number; height: number }
   | { kind: "torus"; radius: number; tube: number }
@@ -54,6 +58,13 @@ export interface MaterialSpec {
   halo?: boolean;
   /** Casts and receives shadows (needs `environment.shadow`). */
   shadow?: boolean;
+  /** Your own picture wrapped onto the mesh, made with `textureImage()`. Replaces `texture`; `color` tints it. */
+  image?: TextureImage;
+}
+
+/** The content of a `TextureImage`: a PNG, JPEG or WebP picture as a data URI. */
+export interface ImageSpec {
+  url: string;
 }
 
 
@@ -147,7 +158,8 @@ export interface MeshSpec {
   shading: "lit" | "flat";
   /** Writes depth so that things behind it can be hidden (solids). */
   occlude?: boolean;
-  material?: MaterialSpec;
+  /** `image` is a key of `FrameSpec.images`. */
+  material?: Omit<MaterialSpec, "image"> & { image?: string };
   /** Line-art outline: visible edges solid, hidden edges dashed. */
   edges?: { color: string; width: number; hiddenOpacity: number };
 }
@@ -190,6 +202,8 @@ export interface CaptionSpec {
 }
 
 export interface FrameSpec {
+  /** Pictures used by the meshes of this frame, by key. */
+  images?: Record<string, ImageSpec>;
   nodes: NodeSpec[];
   texts: TextSpec[];
   captions: CaptionSpec[];

@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // Textures drawn on a canvas inside the browser: deterministic, and nothing to license.
 import * as THREE from "three";
-import type { EnvironmentSpec, MaterialSpec } from "../spec.js";
+import type { EnvironmentSpec, ImageSpec, MaterialSpec } from "../spec.js";
 
 function seeded(seed: number): () => number {
   let s = seed;
@@ -88,4 +88,33 @@ export function skyTexture(sky: NonNullable<EnvironmentSpec["sky"]>, width: numb
   const texture = new THREE.CanvasTexture(c);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
+}
+
+export interface LoadedImage {
+  texture: THREE.Texture;
+  pixels: number;
+  /** Some pixels are see-through, so the mesh has to be blended. */
+  alpha: boolean;
+}
+
+const seeThrough = (rgba: Uint8Array | Uint8ClampedArray): boolean => {
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i]! < 255) return true;
+  return false;
+};
+
+/** Turns the content of a `TextureImage` into a three.js texture. */
+export async function imageTexture(spec: ImageSpec): Promise<LoadedImage> {
+  const picture = new Image();
+  picture.src = spec.url;
+  await picture.decode().catch(() => { throw new Error("openscene: a textureImage() picture could not be decoded"); });
+  const { naturalWidth: width, naturalHeight: height } = picture;
+  const [, g] = canvas(width, height);
+  g.drawImage(picture, 0, 0);
+  const alpha = seeThrough(g.getImageData(0, 0, width, height).data);
+  const texture = new THREE.Texture(picture);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return { texture, pixels: width * height, alpha };
 }

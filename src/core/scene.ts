@@ -80,6 +80,9 @@ interface Caption {
   color: string;
 }
 
+/** Identifies what a picture shows. Images are named by their content hash, so their pixels need not be repeated. */
+const drawnKey = (frames: FrameSpec[]): string => JSON.stringify(frames.map((f) => (f.images ? { ...f, images: Object.keys(f.images) } : f)));
+
 export class Scene {
   readonly width: number;
   readonly height: number;
@@ -356,10 +359,11 @@ export class Scene {
       .filter(([, life]) => time >= life.from && time < life.until)
       .map(([o]) => o);
     const camera = new Camera(state, this.width, this.height);
-    const { nodes, texts, svg } = compileObjects(visible, camera, this.theme);
+    const { nodes, texts, svg, images } = compileObjects(visible, camera, this.theme);
     return {
       nodes,
       texts,
+      ...(Object.keys(images).length && { images }),
       captions: this.captions.filter((c) => time >= c.start && time < c.end).map((c) => this.typed(c, time)),
       camera: camera.toSpec(),
       overlay: svg + this.overlays.map((draw) => draw(time)).join(""),
@@ -416,7 +420,7 @@ export class Scene {
     const last = Math.round(to * this.fps);
     let previous = "";
     for (let i = first; i < last; i++) {
-      const key = JSON.stringify(this.exposure(i / this.fps));
+      const key = drawnKey(this.exposure(i / this.fps));
       if (key !== previous) hash.update(key);
       previous = key;
     }
@@ -473,7 +477,7 @@ export class Scene {
           onProgress({ frame: i + 1, frames, elapsedSeconds: elapsed, etaSeconds: i > 0 ? (elapsed / i) * (frames - i - 1) : undefined });
         }
         const spec = this.exposure((first + i) / this.fps);
-        const key = JSON.stringify(spec);
+        const key = drawnKey(spec);
         if (key !== lastKey || !lastPng) {
           lastPng = await renderer.frame(spec);
           lastKey = key;

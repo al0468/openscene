@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { build } from "esbuild";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { bundledFontCss } from "./fonts.js";
-import type { FrameSpec, StageOptions } from "./spec.js";
+import type { FrameSpec, ImageSpec, StageOptions } from "./spec.js";
 
 const CHROME_CANDIDATES = [
   process.env.OPENSCENE_CHROME,
@@ -64,10 +64,22 @@ export class FrameRenderer {
     return new FrameRenderer(browser, page);
   }
 
+  /** Sends the pictures the page does not hold yet, so an unchanged map is transferred once. */
+  private async sendImages(images: Record<string, ImageSpec>): Promise<void> {
+    const keys = Object.keys(images);
+    if (!keys.length) return;
+    const missing = await this.page.evaluate((k) => (window as unknown as { openscene: { missing(k: string[]): string[] } }).openscene.missing(k), keys);
+    if (!missing.length) return;
+    await this.page.evaluate((i) => (window as unknown as { openscene: { load(i: Record<string, ImageSpec>): Promise<void> } }).openscene.load(i), Object.fromEntries(missing.map((k) => [k, images[k]!])) as never);
+  }
+
   /** Draws one frame and returns it as a PNG. Several specs are averaged into one picture (motion blur); put the main one last. */
   async frame(spec: FrameSpec | FrameSpec[]): Promise<Buffer> {
-    if (Array.isArray(spec) && spec.length > 1) await this.page.evaluate((s) => (window as unknown as { openscene: { blur(s: FrameSpec[]): void } }).openscene.blur(s), spec as never);
-    else await this.page.evaluate((s) => (window as unknown as { openscene: { render(s: FrameSpec): void } }).openscene.render(s), (Array.isArray(spec) ? spec[0] : spec) as never);
+    const list = Array.isArray(spec) ? spec : [spec];
+    await this.sendImages(Object.assign({}, ...list.map((f) => f.images)));
+    const frames = list.map(({ images: _, ...frame }) => frame);
+    if (frames.length > 1) await this.page.evaluate((s) => (window as unknown as { openscene: { blur(s: FrameSpec[]): void } }).openscene.blur(s), frames as never);
+    else await this.page.evaluate((s) => (window as unknown as { openscene: { render(s: FrameSpec): void } }).openscene.render(s), frames[0] as never);
     return Buffer.from(await this.page.screenshot({ type: "png", optimizeForSpeed: true }));
   }
 
