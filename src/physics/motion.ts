@@ -1,6 +1,5 @@
 import { integrate } from "./integrate.js";
-
-const rad = (d: number) => (d * Math.PI) / 180;
+import { rad } from "../core/ease.js";
 
 // ───────────── Pendulum ─────────────
 export interface PendulumOptions {

@@ -1,6 +1,6 @@
 {
   "name": "openscene",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Create visual explainer videos (math, physics, astronomy, biology, chemistry, history) with TypeScript and three.js",
   "type": "module",
   "main": "dist/src/index.js",
@@ -24,7 +24,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "tsc && node --test dist/test/*.test.js",
+    "lint": "tsc -p tsconfig.lint.json",
+    "test": "npm run lint && tsc && node --test dist/test/*.test.js",
     "examples": "tsc && node dist/examples/basics.js && node dist/examples/pyramid.js && node dist/examples/projectile.js && node dist/examples/molecule.js && node dist/examples/dna.js && node dist/examples/solids-3d.js && node dist/examples/sound.js && node dist/examples/history-physics.js && node dist/examples/globe.js",
     "prepublishOnly": "npm test"
   },

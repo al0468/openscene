@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { readFile, mkdtemp } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { CHAR_WIDTH, FONT, themed, type Theme } from "../render/style.js";
+import { FONT, themed, type Theme } from "../render/style.js";
 import { compileObjects } from "../render/compile.js";
 import { FrameRenderer } from "../render/driver.js";
 import type { CaptionSpec, EnvironmentSpec, FrameSpec, PostSpec, StageOptions } from "../render/spec.js";

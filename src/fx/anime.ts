@@ -4,6 +4,7 @@ import type { Primitive } from "../core/object.js";
 import { Camera, type CameraState } from "../core/camera.js";
 import { add, cross, mul, norm, sub, len, type Vec3 } from "../core/vec3.js";
 import { noise } from "./vfx.js";
+import { clamp01 } from "../core/ease.js";
 
 /** The camera's position and screen axes, so flat effects can turn to face it. */
 export interface CameraBasis { eye: Vec3; forward: Vec3; right: Vec3; up: Vec3 }
@@ -18,8 +19,7 @@ export function cameraBasis(state: CameraState, width = 1280, height = 720): Cam
 
 export interface Stroke { color: string; opacity?: number; intensity?: number; additive?: boolean; depthTest?: boolean }
 
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const easeOut = (u: number) => 1 - (1 - clamp(u)) ** 3;
+const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3;
 
 /** A ribbon along `points` that always faces the camera; `widths` shapes it (0 gives a sharp tip). */
 export function streak(basis: CameraBasis, points: readonly Vec3[], widths: readonly number[], style: Stroke, alphas?: number[]): Primitive {
@@ -47,7 +47,7 @@ export function slashArc(center: Vec3, u: Vec3, v: Vec3, radius: number, from: n
   if (age < 0 || age > life) return [];
   const head = from + (to - from) * easeOut(age / sweep);
   const tail = from + (to - from) * easeOut((age - sweep * 0.7) / (life - sweep * 0.7)) * 0.92;
-  const fade = 1 - clamp((age - life * 0.6) / (life * 0.4));
+  const fade = 1 - clamp01((age - life * 0.6) / (life * 0.4));
   const steps = 26;
   const layer = (offset: number, scale: number, style: Stroke, power: number): Primitive => {
     const left: Vec3[] = [], right: Vec3[] = [], alphas: number[] = [];
@@ -76,7 +76,7 @@ export function limbTrail(basis: CameraBasis, at: (time: number) => Vec3, t: num
   const points = Array.from({ length: steps + 1 }, (_, i) => at(t - (i / steps) * length));
   let travelled = 0;
   for (let i = 0; i < steps; i++) travelled += len(sub(points[i]!, points[i + 1]!));
-  const strength = clamp((travelled / length - minSpeed) / minSpeed);
+  const strength = clamp01((travelled / length - minSpeed) / minSpeed);
   if (strength <= 0) return [];
   const widths = points.map((_, i) => width * (1 - i / steps) ** 0.75 * (i === 0 ? 0.65 : 1));
   const alphas = points.map((_, i) => (1 - i / steps) ** 0.8);
@@ -157,7 +157,7 @@ export function animeFireball(at: Vec3, age: number, { radius = 1.5, life = 1.2,
   };
   for (let i = 0; i < 11; i++) {
     const p = place(i + 100, 1.15, 1.2);
-    out.push({ kind: "sprite", at: [p[0], p[1], p[2] + age * 0.8], size: radius * (0.45 + 0.55 * noise(seed + i + 140)) * (0.35 + grow), texture: "puff", color: i % 2 ? "#3b1a12" : "#5a2a18", opacity: 0.85 * (1 - clamp((u - 0.55) / 0.45)), rotation: noise(seed + i) * 6 });
+    out.push({ kind: "sprite", at: [p[0], p[1], p[2] + age * 0.8], size: radius * (0.45 + 0.55 * noise(seed + i + 140)) * (0.35 + grow), texture: "puff", color: i % 2 ? "#3b1a12" : "#5a2a18", opacity: 0.85 * (1 - clamp01((u - 0.55) / 0.45)), rotation: noise(seed + i) * 6 });
   }
   const heat = u < 0.2 ? "#fff0b8" : u < 0.45 ? "#ffa524" : "#e8430a";
   for (let i = 0; i < 12; i++) {
@@ -198,7 +198,7 @@ export function groundCrack(at: Vec3, age: number, size = 2): Primitive[] {
 
 /** A soft round shadow under a body; fainter the higher it is. */
 export function contactShadow(at: Vec3, height: number, radius = 0.5): Primitive {
-  return { kind: "sprite", at: [at[0], at[1], 0.01], size: radius * 2 * (1 + height * 0.2), texture: "shadow", color: "#000000", opacity: 0.75 * clamp(1 - height / 3.2), flat: true };
+  return { kind: "sprite", at: [at[0], at[1], 0.01], size: radius * 2 * (1 + height * 0.2), texture: "shadow", color: "#000000", opacity: 0.75 * clamp01(1 - height / 3.2), flat: true };
 }
 
 /** `away` pushes the flames that far behind the body, seen from the camera, so it stays readable. */

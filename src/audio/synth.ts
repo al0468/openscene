@@ -296,7 +296,6 @@ function ping(): Float32Array {
   return level(out, 0.35);
 }
 
-
 /** A rifle shot: a sharp crack followed by a short echo. */
 function rifle(random: Random): Float32Array {
   const out = level(filter(burst(0.14, 60, random), "highpass", 500), 0.8);

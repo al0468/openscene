@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { SceneObject, type Primitive } from "../core/object.js";
 import type { Vec3 } from "../core/vec3.js";
+import { clamp01, lerpNumber } from "../core/ease.js";
 
 /** Offsets in the fighter's own frame: [forward, right, up]. */
 export type Local = [number, number, number];
@@ -115,9 +116,7 @@ const EASE: Record<KeyEase, (u: number) => number> = {
   out: (u) => 1 - (1 - u) ** 3,
   in: (u) => u * u,
 };
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const mix = (a: number, b: number, u: number) => a + (b - a) * u;
-const mix3 = <T extends Vec3>(a: T, b: T, u: number): T => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)] as unknown as T;
+const mix3 = <T extends Vec3>(a: T, b: T, u: number): T => [lerpNumber(a[0], b[0], u), lerpNumber(a[1], b[1], u), lerpNumber(a[2], b[2], u)] as unknown as T;
 const UP = new Vector3(0, 0, 1);
 /** Height of a foot joint resting on the floor (world z = 0 is the floor surface). */
 const GROUND = 0.055;
@@ -175,7 +174,7 @@ export class Fighter extends SceneObject {
     let i = 0;
     while (i < k.length - 1 && k[i + 1]!.t <= t) i++;
     const a = k[i]!, b = k[Math.min(i + 1, k.length - 1)]!;
-    const raw = a === b ? 0 : clamp((t - a.t) / (b.t - a.t));
+    const raw = a === b ? 0 : clamp01((t - a.t) / (b.t - a.t));
     return { i, a, b, raw, u: EASE[b.ease ?? "smooth"](raw) };
   }
 
@@ -183,8 +182,8 @@ export class Fighter extends SceneObject {
     const { a, b, u } = this.segment(t);
     const p = FIGHT_POSES[a.pose], q = FIGHT_POSES[b.pose];
     return {
-      hip: mix(p.hip, q.hip, u), lean: mix(p.lean, q.lean, u), twist: mix(p.twist, q.twist, u), side: mix(p.side, q.side, u),
-      curl: mix(p.curl, q.curl, u), nod: mix(p.nod, q.nod, u), flip: mix(p.flip, q.flip, u),
+      hip: lerpNumber(p.hip, q.hip, u), lean: lerpNumber(p.lean, q.lean, u), twist: lerpNumber(p.twist, q.twist, u), side: lerpNumber(p.side, q.side, u),
+      curl: lerpNumber(p.curl, q.curl, u), nod: lerpNumber(p.nod, q.nod, u), flip: lerpNumber(p.flip, q.flip, u),
       lh: mix3(p.lh, q.lh, u), rh: mix3(p.rh, q.rh, u), lf: mix3(p.lf, q.lf, u), rf: mix3(p.rf, q.rf, u),
     };
   }
@@ -207,7 +206,7 @@ export class Fighter extends SceneObject {
     }
     const at = mix3(a.at, b.at, u);
     const lift = (b.arc ?? 0) * Math.sin(Math.PI * raw);
-    return { pose, at: [at[0], at[1], at[2] + lift], yaw: mix(a.yaw, b.yaw, u), flip: mix(a.flip ?? 0, b.flip ?? 0, u) };
+    return { pose, at: [at[0], at[1], at[2] + lift], yaw: lerpNumber(a.yaw, b.yaw, u), flip: lerpNumber(a.flip ?? 0, b.flip ?? 0, u) };
   }
 
   /** Where a limb is at a key, in the world, and whether it rests on the floor there. */
@@ -231,7 +230,7 @@ export class Fighter extends SceneObject {
       const from = this.keyLimb(a, limb), to = this.keyLimb(b, limb);
       if (from.planted && to.planted) {
         // Stay planted, or take one quick step with a little lift.
-        const w = EASE.smooth(clamp((u - 0.06) / 0.88));
+        const w = EASE.smooth(clamp01((u - 0.06) / 0.88));
         const p = new Vector3(...mix3(from.p, to.p, w));
         const distance = Math.hypot(to.p[0] - from.p[0], to.p[1] - from.p[1]);
         p.z += Math.min(0.2, distance * 0.22) * Math.sin(Math.PI * w);
@@ -274,7 +273,7 @@ export class Fighter extends SceneObject {
       if (!from && !to) return local;
       const p = from ? new Vector3(...from) : offset(chest, FIGHT_POSES[a.pose][limb], cf, cr);
       const q = to ? new Vector3(...to) : offset(chest, FIGHT_POSES[b.pose][limb], cf, cr);
-      return p.lerp(q, clamp(u));
+      return p.lerp(q, clamp01(u));
     };
     const arm = (s: Vector3, limb: "lh" | "rh", side: number) =>
       twoBone(s, hand(limb), BONE.upperArm, BONE.foreArm, cr.clone().multiplyScalar(side).addScaledVector(cf, -0.55).addScaledVector(UP, -0.65));

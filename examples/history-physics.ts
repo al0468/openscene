@@ -7,7 +7,6 @@ import { pixelRatio, output } from "./settings.js";
 
 const TAU = 2 * Math.PI;
 const W = "#ffffff";
-const DIM = "#94a3b8";
 const FRONT: Partial<CameraState> = { azimuth: -90, elevation: 0, scale: 100, target: [0, 0, 0] };
 
 const steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
@@ -386,7 +385,7 @@ scene.clear(1, defocus(1));
 const [, , mode, out] = process.argv;
 if (mode === "--frames") {
   // Xem nhanh vài khung hình để kiểm tra bố cục.
-  const times = marks.slice(1).map((m, i, all) => (all[i + 1]?.time ?? scene.duration) - 1.2);
+  const times = marks.slice(1).map((_, i, all) => (all[i + 1]?.time ?? scene.duration) - 1.2);
   for (const [i, t] of times.entries()) await scene.snapshot(t, `${out}/f${String(i).padStart(2, "0")}.png`);
 } else {
   console.log(`Rendering ${scene.duration.toFixed(1)} giây video...`);

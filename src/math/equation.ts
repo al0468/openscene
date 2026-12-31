@@ -4,6 +4,7 @@ import type { Camera } from "../core/camera.js";
 import { SceneObject, type Primitive } from "../core/object.js";
 import type { Scene } from "../core/scene.js";
 import type { Vec3 } from "../core/vec3.js";
+import { CHAR_WIDTH } from "../render/style.js";
 
 export interface EquationOptions {
   /** Center (or left end, with `align: "left"`) of the line in world coordinates. */
@@ -16,9 +17,7 @@ export interface EquationOptions {
   align?: "center" | "left";
 }
 
-const CHAR_WIDTH = 0.602;
 const FRACTION_SCALE = 0.8;
-
 
 interface Glyph { char: string; x: number; y: number; size: number }
 interface Bar { x0: number; x1: number; y: number }

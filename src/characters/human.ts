@@ -3,6 +3,7 @@ import { smooth, type Animation } from "../core/animation.js";
 import { SceneObject, type Primitive } from "../core/object.js";
 import type { Camera } from "../core/camera.js";
 import { add, cross, mul, norm, type Vec3 } from "../core/vec3.js";
+import { rad } from "../core/ease.js";
 
 /**
  * Joint angles in degrees. Limbs hang straight down at 0 and swing forward (toward the facing direction)
@@ -64,8 +65,6 @@ export interface HumanOptions {
   /** `"ball"` (default) is a solid ball; `"ring"` is a hollow circle with the same line width as the limbs, always facing the camera. */
   head?: "ball" | "ring";
 }
-
-const rad = (d: number) => (d * Math.PI) / 180;
 
 const flatten = (p: Pose): number[] => [
   p.lean, p.tilt ?? 0, p.twist ?? 0, p.nod ?? 0, p.headTilt ?? 0, p.hop ?? 0, p.sway ?? 0,

@@ -1,5 +1,6 @@
 import { SceneObject, type Primitive } from "../core/object.js";
 import { add, cross, lerp, mul, norm, sub, type Vec3 } from "../core/vec3.js";
+import { rad } from "../core/ease.js";
 
 const ELEMENTS = {
   H: { color: "#e2e8f0", radius: 0.25 },
@@ -51,8 +52,6 @@ export class Molecule extends SceneObject {
     return out;
   }
 }
-
-const rad = (d: number) => (d * Math.PI) / 180;
 
 /** H₂O: O–H 0.958 Å, HOH angle 104.5°. */
 export function water(): Molecule {

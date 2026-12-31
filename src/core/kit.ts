@@ -1,6 +1,6 @@
 import { SceneObject } from "./object.js";
 import { setCamera, type Animation } from "./animation.js";
-import { clamp01, smooth } from "./ease.js";
+import { clamp01, lerpNumber, smooth } from "./ease.js";
 import type { Scene } from "./scene.js";
 import type { Camera } from "./camera.js";
 import type { Primitive } from "./object.js";
@@ -10,8 +10,6 @@ export { clamp01, smooth };
 
 /** Part of the way through something: 0 before `from`, 1 after `to`. */
 export const between = (v: number, from: number, to: number): number => clamp01((v - from) / (to - from));
-
-const mix = (a: number, b: number, u: number): number => a + (b - a) * u;
 
 /**
  * An object whose numbers (`f`) are animated (for example with `tween`) and restored before every frame,
@@ -32,7 +30,7 @@ export abstract class Rig extends SceneObject {
 /** Moves numbers of a rig from one value to another. Several keys can move together. */
 export const tween = (rig: Rig, changes: Record<string, [number, number]>, duration: number, shape: (p: number) => number = smooth): Animation => ({
   duration,
-  apply: (p) => { for (const [key, [from, to]] of Object.entries(changes)) rig.f[key] = mix(from, to, shape(p)); },
+  apply: (p) => { for (const [key, [from, to]] of Object.entries(changes)) rig.f[key] = lerpNumber(from, to, shape(p)); },
 });
 
 export interface Shot { azimuth: number; elevation: number; scale: number; target: Vec3; fov?: number }
@@ -42,10 +40,10 @@ export const dolly = (from: Shot, to: Shot, duration: number): Animation => ({
   duration,
   apply: (p, camera) => {
     const u = smooth(p);
-    camera.azimuth = mix(from.azimuth, to.azimuth, u);
-    camera.elevation = mix(from.elevation, to.elevation, u);
-    camera.scale = mix(from.scale, to.scale, u);
-    camera.target = [mix(from.target[0], to.target[0], u), mix(from.target[1], to.target[1], u), mix(from.target[2], to.target[2], u)];
+    camera.azimuth = lerpNumber(from.azimuth, to.azimuth, u);
+    camera.elevation = lerpNumber(from.elevation, to.elevation, u);
+    camera.scale = lerpNumber(from.scale, to.scale, u);
+    camera.target = [lerpNumber(from.target[0], to.target[0], u), lerpNumber(from.target[1], to.target[1], u), lerpNumber(from.target[2], to.target[2], u)];
   },
 });
 

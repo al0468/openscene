@@ -44,8 +44,6 @@ export interface SpacetimeGridOptions extends GravityWellOptions {
   fadeStart?: number;
 }
 
-
-
 /**
  * A square grid in the x-y plane. `state.param` (0..1) is how strongly the mass bends it:
  * animate it with `animateParam(grid, 0, 1, seconds)`. As the mass grows, the lines close to it

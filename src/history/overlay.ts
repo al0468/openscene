@@ -1,7 +1,6 @@
 import { clamp01 as clamp } from "../core/ease.js";
 import { escapeXml, FONT } from "../render/style.js";
 
-
 const ease = (x: number) => x * x * (3 - 2 * x);
 
 /** A date on the campaign timeline, at `time` seconds in the scene. */

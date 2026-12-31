@@ -67,7 +67,6 @@ export interface ImageSpec {
   url: string;
 }
 
-
 /** A smooth rounded shape swept through `points` (limbs, ropes, tentacles). Two close points give an egg-shaped ball. */
 export interface TubeSpec {
   type: "tube";

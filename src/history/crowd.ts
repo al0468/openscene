@@ -1,5 +1,6 @@
 import { Dynamic, type Primitive } from "../core/object.js";
 import type { Vec3 } from "../core/vec3.js";
+import { rad } from "../core/ease.js";
 
 /** What a soldier is doing during one stretch of the squad's timeline. */
 export type SquadMode = "stand" | "march" | "run" | "fire" | "crouch" | "cheer" | "surrender" | "dig";
@@ -38,7 +39,6 @@ export interface SquadOptions {
 
 const DEFAULT_SPEED: Record<SquadMode, number> = { stand: 0, march: 0.9, run: 2.6, fire: 0, crouch: 0, cheer: 0, surrender: 0, dig: 0 };
 const FALL_TIME = 0.45;
-const rad = (d: number) => (d * Math.PI) / 180;
 
 /** Squad that moves according to its phases; used by `squad()` and handy for ropes. */
 export class Squad extends Dynamic {
