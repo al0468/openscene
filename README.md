@@ -195,7 +195,7 @@ Everything is optional: `new Scene({ ... })`.
 | `add(...objects)` | Shows objects at the current time. Animations that introduce an object (`fadeIn`, `create`, `typeIn`) add it for you. |
 | `play(...animations)` | Runs animations in parallel and advances the clock by the longest one. |
 | `start(animation)` | Runs one animation in the background without advancing the clock. |
-| `wait(seconds = 1)` | Advances the clock. |
+| `wait(seconds = 1)` | Advances the clock. A negative or non-numeric value throws. |
 | `title(text, color?)` | Types a title at the top. Replaces the previous title. |
 | `caption(text, color?)` | Types a caption at the bottom. Replaces the previous caption. |
 | `typingTime(text)` | Seconds needed to type `text` at the scene's typing speed. |
@@ -854,9 +854,13 @@ const scene = new Scene({ mute: ["tick", "typing"] });
 scene.overlay((t) => `<text ...>d = 5</text>`, { from: 104, to: 114 });
 console.log(scene.overlayRanges());
 
-// Parts are fingerprinted: after an edit only the parts whose frames changed are drawn again.
+// Parts are fingerprinted: a part is drawn again when its frames, the stage (size, background, glow, samples)
+// or the library version changed.
 await scene.render("out/video.mp4", { partSeconds: 30, keepParts: true });
 ```
+
+A render that fails leaves no cut-off video, and an older file with the same name stays as it was.
+`share` needs `partSeconds`, and `width`, `height`, `fps` and `pixelRatio` must be positive numbers.
 
 ## Writing events in any order
 

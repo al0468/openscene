@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { writeThenRename } from "./files.js";
 
 const missing = (tool: string) =>
   new Error(`"${tool}" was not found. Install it and make sure it is on PATH (see README).`);
@@ -16,6 +17,10 @@ export async function encodeFrames(
   frame: (index: number) => Promise<Buffer>,
   output: string,
 ): Promise<void> {
+  await writeThenRename(output, (temporary) => encode(frameCount, fps, frame, temporary));
+}
+
+async function encode(frameCount: number, fps: number, frame: (index: number) => Promise<Buffer>, output: string): Promise<void> {
   const ffmpeg = spawn(
     "ffmpeg",
     ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-i", "-",
@@ -33,9 +38,13 @@ export async function encodeFrames(
       const png = await frame(i);
       if (!ffmpeg.stdin.write(png)) await Promise.race([once(ffmpeg.stdin, "drain"), closed]);
     }
-  } finally {
-    ffmpeg.stdin.end();
+  } catch (error) {
+    // Stop ffmpeg and wait for it, so that the unfinished file can be removed.
+    ffmpeg.kill("SIGKILL");
+    await closed;
+    throw error;
   }
+  ffmpeg.stdin.end();
   const code = await closed;
   if (failure) throw failure;
   if (code !== 0) throw new Error(`ffmpeg failed: ${err}`);
@@ -47,12 +56,12 @@ export async function concatVideos(files: string[], output: string): Promise<voi
   const quote = (f: string) => `file '${resolve(f).replace(/'/g, "'\\''")}'`;
   await writeFile(list, files.map(quote).join("\n"));
   try {
-    await new Promise<void>((done, fail) => {
+    await writeThenRename(output, (temporary) => new Promise<void>((done, fail) => {
       const child = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list,
-        "-c", "copy", "-movflags", "+faststart", output], { stdio: "inherit" });
+        "-c", "copy", "-movflags", "+faststart", temporary], { stdio: "inherit" });
       child.on("error", () => fail(missing("ffmpeg")));
       child.on("close", (code) => (code === 0 ? done() : fail(new Error("ffmpeg could not join the videos"))));
-    });
+    }));
   } finally {
     await rm(list, { force: true });
   }

@@ -48,20 +48,25 @@ export class FrameRenderer {
       headless: true,
       args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--hide-scrollbars", "--font-render-hinting=none"],
     });
-    const page = await browser.newPage();
-    await page.setViewport({ width: Math.round(options.width * options.pixelRatio), height: Math.round(options.height * options.pixelRatio), deviceScaleFactor: 1 });
-    await page.setContent("<!doctype html><html><body></body></html>");
-    const fontCss = bundledFontCss();
-    if (fontCss) {
-      await page.addStyleTag({ content: fontCss });
-      await page.evaluate(async () => {
-        for (const weight of [400, 700]) await document.fonts.load(`${weight} 16px "OpenScene Mono"`, "aăâđêôơưπρ ắầấẩẫậẻẽẹ");
-        await document.fonts.ready;
-      });
+    try {
+      const page = await browser.newPage();
+      await page.setViewport({ width: Math.round(options.width * options.pixelRatio), height: Math.round(options.height * options.pixelRatio), deviceScaleFactor: 1 });
+      await page.setContent("<!doctype html><html><body></body></html>");
+      const fontCss = bundledFontCss();
+      if (fontCss) {
+        await page.addStyleTag({ content: fontCss });
+        await page.evaluate(async () => {
+          for (const weight of [400, 700]) await document.fonts.load(`${weight} 16px "OpenScene Mono"`, "aăâđêôơưπρ ắầấẩẫậẻẽẹ");
+          await document.fonts.ready;
+        });
+      }
+      await page.addScriptTag({ content: await runtimeBundle() });
+      await page.evaluate((o) => (window as unknown as { openscene: { init(o: StageOptions): void } }).openscene.init(o), options as never);
+      return new FrameRenderer(browser, page);
+    } catch (error) {
+      await browser.close();
+      throw error;
     }
-    await page.addScriptTag({ content: await runtimeBundle() });
-    await page.evaluate((o) => (window as unknown as { openscene: { init(o: StageOptions): void } }).openscene.init(o), options as never);
-    return new FrameRenderer(browser, page);
   }
 
   /** Sends the pictures the page does not hold yet, so an unchanged map is transferred once. */

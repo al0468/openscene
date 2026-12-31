@@ -1,5 +1,5 @@
 import { writeFile, mkdir, rm, rename } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -80,6 +80,9 @@ interface Caption {
   color: string;
 }
 
+/** The library's own version: a new one may draw differently. */
+const VERSION = (JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")) as { version: string }).version;
+
 /** Identifies what a picture shows. Images are named by their content hash, so their pixels need not be repeated. */
 const drawnKey = (frames: FrameSpec[]): string => JSON.stringify(frames.map((f) => (f.images ? { ...f, images: Object.keys(f.images) } : f)));
 
@@ -111,6 +114,10 @@ export class Scene {
   private readonly samples?: number;
 
   constructor(options: SceneOptions = {}) {
+    for (const key of ["width", "height", "fps", "pixelRatio"] as const) {
+      const value = options[key];
+      if (value !== undefined && !(value > 0 && Number.isFinite(value))) throw new RangeError(`new Scene(): ${key} must be a positive number, got ${value}`);
+    }
     this.width = options.width ?? 1280;
     this.height = options.height ?? 720;
     this.fps = options.fps ?? 30;
@@ -172,7 +179,9 @@ export class Scene {
   }
 
   wait(seconds = 1): this {
-    this.cursor += seconds;
+    // A tiny negative value is only rounding, e.g. from wait(target - duration).
+    if (!(seconds >= -1e-6 && Number.isFinite(seconds))) throw new RangeError(`wait(): seconds must be a non-negative number, got ${seconds}`);
+    this.cursor += Math.max(0, seconds);
     return this;
   }
 
@@ -415,7 +424,7 @@ export class Scene {
 
   /** Fingerprint of everything drawn in the time range, to tell whether a saved part is still current. */
   private fingerprint(from: number, to: number): string {
-    const hash = createHash("sha1").update(`${this.width}x${this.height}@${this.fps}x${this.pixelRatio}`);
+    const hash = createHash("sha1").update(JSON.stringify([VERSION, this.fps, this.stage()]));
     const first = Math.round(from * this.fps);
     const last = Math.round(to * this.fps);
     let previous = "";
@@ -501,6 +510,11 @@ export class Scene {
   async render(output: string, { partSeconds, share, keepParts = false, progress }: { partSeconds?: number; share?: [number, number]; keepParts?: boolean; progress?: boolean | ((progress: RenderProgress) => void) } = {}): Promise<void> {
     const report = progress === true || (progress === undefined && process.env.OPENSCENE_PROGRESS === "1") ? printProgress() : progress || undefined;
     if (this.cursor <= 0) throw new Error("The scene has no duration: call play() or wait() first.");
+    if (share) {
+      const [k, n] = share;
+      if (!(partSeconds && partSeconds > 0)) throw new RangeError("render(): share needs partSeconds, otherwise every process would write the same file.");
+      if (!(Number.isInteger(k) && Number.isInteger(n) && k >= 0 && k < n)) throw new RangeError(`render(): share must be [k, n] with 0 <= k < n, got [${k}, ${n}]`);
+    }
     await mkdir(dirname(output), { recursive: true });
     const hasEffects = this.hasEffects();
     const silent = hasEffects || this.tracks.length ? `${output}.silent.mp4` : output;

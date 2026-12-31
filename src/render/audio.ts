@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
 import { resolve } from "node:path";
+import { writeThenRename } from "./files.js";
 
 export interface AudioTrack {
   /** Audio file (mp3, wav, m4a, ogg, flac...). */
@@ -123,11 +124,11 @@ export async function addAudio(video: string, tracks: AudioTrack[], output: stri
   }
   chains.push(`${mix}amix=inputs=${count}:duration=longest:normalize=0,alimiter=limit=0.95:level=disabled,apad[out]`);
 
-  await run("ffmpeg", [
+  await writeThenRename(output, async (temporary) => void (await run("ffmpeg", [
     "-y", "-loglevel", "error", "-i", video, ...inputs,
     "-filter_complex", chains.join(";"),
     "-map", "0:v:0", "-map", "[out]",
     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-    "-t", String(total), "-movflags", "+faststart", output,
-  ]);
+    "-t", String(total), "-movflags", "+faststart", temporary,
+  ])));
 }
