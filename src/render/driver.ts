@@ -27,7 +27,7 @@ export function findChrome(): string {
 let bundle: Promise<string> | undefined;
 
 /** The browser-side runtime (three.js + stage), bundled once per process. */
-function runtimeBundle(): Promise<string> {
+export function runtimeBundle(): Promise<string> {
   bundle ??= (async () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const entry = [join(here, "runtime", "runtime.ts"), join(here, "runtime", "runtime.js")].find(existsSync);

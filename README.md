@@ -798,6 +798,17 @@ await scene.snapshot(3, "out/frame.png");   // the frame at second 3
 
 Use this while you lay things out: it renders one frame in about a second instead of the whole video.
 
+### Preview in a browser
+
+```ts
+await scene.exportPreview("out/preview.html");            // 15 moments per second
+await scene.exportPreview("out/part.html", { from: 10, to: 20, fps: 30 });
+```
+
+One self-contained file with play, pause and a time slider. It draws with the same code as the video, LaTeX and pictures
+included, at the layout size (`pixelRatio` 1), so there is no MP4 to wait for. It has **no sound and no motion blur**,
+and needs a browser with WebGL 2 and `DecompressionStream` (iOS 16.4 or newer).
+
 ### Long videos and chapters
 
 Render each chapter as its own scene and let Openscene join them without re-encoding:

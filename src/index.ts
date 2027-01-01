@@ -7,6 +7,7 @@ export { BLOCK_NAMES, type BlockName, type VoxelBlock } from "./core/blocks.js";
 export * from "./core/animation.js";
 export type { SceneOptions } from "./core/scene.js";
 export { Scene, type RenderProgress } from "./node/scene.js";
+export type { PreviewOptions } from "./node/preview.js";
 export * from "./core/shapes.js";
 export * from "./core/solids.js";
 export * from "./math/plot.js";

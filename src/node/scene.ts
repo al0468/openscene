@@ -10,6 +10,7 @@ import { FrameRenderer } from "../render/driver.js";
 import { addAudio, checkTrack } from "../render/audio.js";
 import { concatVideos, encodeFrames } from "../render/video.js";
 import { toWav } from "./wav.js";
+import { writePreview, type PreviewOptions } from "./preview.js";
 
 /** Progress of a render, reported about every 10 frames. */
 export interface RenderProgress {
@@ -54,6 +55,14 @@ export class Scene extends CoreScene {
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, toWav(sound));
     return true;
+  }
+
+  /**
+   * Saves an HTML page that plays and scrubs the scene in a browser: much quicker than rendering the video.
+   * It has no sound and no motion blur.
+   */
+  async exportPreview(output: string, options: PreviewOptions = {}): Promise<void> {
+    await writePreview(output, (time) => this.frameAt(time), this.stage(), this.duration, options);
   }
 
   /** Saves a single frame as a PNG. */
