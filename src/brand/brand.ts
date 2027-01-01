@@ -11,11 +11,11 @@ export const FULL_HD = { width: 1280, height: 720, pixelRatio: 1.5 } as const;
 /** 1080×1920 output (Shorts, TikTok) from a 720×1280 layout. */
 export const VERTICAL_FULL_HD = { width: 720, height: 1280, pixelRatio: 1.5 } as const;
 
-/** The official logo shipped with the library (white, for dark backgrounds). */
+/** The official logo shipped with the library (white on a black background that video overlays drop). */
 export function officialLogoPath(): string {
   const here = dirname(fileURLToPath(import.meta.url));
   const file = [join(here, "..", ".."), join(here, "..", "..", "..")]
-    .map((root) => join(root, "assets", "logo", "logo-dark.svg"))
+    .map((root) => join(root, "assets", "logo", "logo.svg"))
     .find(existsSync);
   if (!file) throw new Error("the official Openscene logo was not found");
   return file;

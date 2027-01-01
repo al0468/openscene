@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { logoOutro, logoIntro } from "../src/index.js";
 
-const LOGO = "assets/logo/logo-dark.svg";
+const LOGO = "assets/logo/logo.svg";
 /** Opacity of the logo in the frame at `time`, or 0 when it is not drawn. */
 const opacityAt = (scene: ReturnType<typeof logoOutro>, time: number): number =>
   Number(/<svg x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" viewBox="[^"]*" opacity="([\d.]+)"/.exec(scene.frameAt(time).overlay)?.[1] ?? 0);

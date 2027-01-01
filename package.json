@@ -1,6 +1,6 @@
 {
   "name": "openscene",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Create visual explainer videos (math, physics, astronomy, biology, chemistry, history) with TypeScript and three.js",
   "type": "module",
   "main": "dist/src/index.js",
@@ -21,6 +21,8 @@
     "dist/src",
     "fonts",
     "assets/logo/*.svg",
+    "docs",
+    "README.vi.md",
     "LICENSE"
   ],
   "engines": {
@@ -44,5 +46,9 @@
     "esbuild": "^0.28.2",
     "puppeteer-core": "^26.3.0",
     "three": "^0.187.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/al0468/openscene.git"
   }
 }
