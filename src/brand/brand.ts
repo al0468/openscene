@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { smooth } from "./animation.js";
+import { smooth } from "../core/animation.js";
 import { logoOutro, readLogo, type LogoOutroOptions } from "./outro.js";
-import type { Scene } from "./scene.js";
+import type { Scene as CoreScene } from "../core/scene.js";
+import type { Scene } from "../node/scene.js";
 
 /** 1920×1080 output from a 1280×720 layout: \`new Scene({ ...FULL_HD })\`. */
 export const FULL_HD = { width: 1280, height: 720, pixelRatio: 1.5 } as const;
@@ -41,7 +42,7 @@ export interface CornerLogoOptions {
  * It does not move the script clock, so keep the scene running for \`fadeIn + hold + fadeOut\` seconds.
  * A long bottom caption can reach this corner: keep captions short while the logo is on screen.
  */
-export function cornerLogo(scene: Scene, options: CornerLogoOptions = {}): Scene {
+export function cornerLogo<S extends CoreScene>(scene: S, options: CornerLogoOptions = {}): S {
   const { at = scene.duration, fadeIn = 3, hold = 0, fadeOut = 1, widthFraction = 0.16, margin = 24 } = options;
   if (![at, fadeIn, hold, fadeOut, margin].every((v) => Number.isFinite(v) && v >= 0) || !(widthFraction > 0 && widthFraction <= 1)) {
     throw new RangeError("cornerLogo(): times and margin must be non-negative, widthFraction in (0, 1]");

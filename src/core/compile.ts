@@ -1,6 +1,6 @@
-import type { Camera } from "../core/camera.js";
-import type { Primitive, SceneObject } from "../core/object.js";
-import { add, cross, mul, norm, type Vec3 } from "../core/vec3.js";
+import type { Camera } from "./camera.js";
+import type { Primitive, SceneObject } from "./object.js";
+import { add, cross, mul, norm, type Vec3 } from "./vec3.js";
 import { CHAR_WIDTH, truncate, themed, type Theme } from "./style.js";
 import { TextureImage } from "./image.js";
 import type { ImageSpec, MaterialSpec, MeshSpec, NodeSpec, TextSpec } from "./spec.js";

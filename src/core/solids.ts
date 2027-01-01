@@ -1,6 +1,6 @@
-import type { Camera } from "../core/camera.js";
-import { SceneObject, type Primitive } from "../core/object.js";
-import { add, cross, dot, len, mul, norm, sub, type Vec3 } from "../core/vec3.js";
+import type { Camera } from "./camera.js";
+import { SceneObject, type Primitive } from "./object.js";
+import { add, cross, dot, len, mul, norm, sub, type Vec3 } from "./vec3.js";
 
 export interface SolidOptions {
   color?: string;

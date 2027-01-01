@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { mkdir, rename } from "node:fs/promises";
-import type { Scene } from "../core/scene.js";
+import type { Scene } from "../node/scene.js";
 import { concatVideos } from "./video.js";
 
 export interface ChapterOptions {

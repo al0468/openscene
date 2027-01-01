@@ -1,5 +1,5 @@
 import { clamp01 as clamp } from "../core/ease.js";
-import { escapeXml, FONT } from "../render/style.js";
+import { escapeXml, FONT } from "../core/style.js";
 
 const ease = (x: number) => x * x * (3 - 2 * x);
 

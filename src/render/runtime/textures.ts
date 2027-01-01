@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // Textures drawn on a canvas inside the browser: deterministic, and nothing to license.
 import * as THREE from "three";
-import type { EnvironmentSpec, ImageSpec, MaterialSpec } from "../spec.js";
+import type { EnvironmentSpec, ImageSpec, MaterialSpec } from "../../core/spec.js";
 
 function seeded(seed: number): () => number {
   let s = seed;

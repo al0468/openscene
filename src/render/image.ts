@@ -1,23 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
-import type { ImageSpec } from "./spec.js";
+import { TextureImage, type PixelGrid } from "../core/image.js";
 
-/** Raw pixels: `width × height` of RGB or RGBA bytes, row by row starting at the top. */
-export interface PixelGrid {
-  width: number;
-  height: number;
-  data: Uint8Array | Uint8ClampedArray;
-}
-
-/** A picture to wrap onto a mesh with `material.image`. Make one with `textureImage()`. */
-export class TextureImage {
-  constructor(
-    /** Fingerprint of the content: equal pictures are sent to the renderer once. */
-    readonly key: string,
-    readonly spec: ImageSpec,
-  ) {}
-}
+export { TextureImage, type PixelGrid };
 
 const MAX_SIDE = 8192;
 const fingerprint = (header: string, content: string | Buffer): string => createHash("sha1").update(header).update(content).digest("hex");

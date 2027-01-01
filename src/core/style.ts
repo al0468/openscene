@@ -1,4 +1,4 @@
-import { len, lerp, sub, type Vec3 } from "../core/vec3.js";
+import { len, lerp, sub, type Vec3 } from "./vec3.js";
 
 /** Monospace font: suits the typing effect and makes text width exact. */
 export const FONT = "'OpenScene Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace";

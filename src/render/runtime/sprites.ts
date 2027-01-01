@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // Effect pictures painted on a canvas inside the browser (white, tinted when used), plus the painted sky.
 import * as THREE from "three";
-import type { EnvironmentSpec, SpriteTexture } from "../spec.js";
+import type { EnvironmentSpec, SpriteTexture } from "../../core/spec.js";
 
 function seeded(seed: number): () => number {
   let s = (seed % 2147483646) + 1;

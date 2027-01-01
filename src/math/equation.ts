@@ -4,7 +4,7 @@ import type { Camera } from "../core/camera.js";
 import { SceneObject, type Primitive } from "../core/object.js";
 import type { Scene } from "../core/scene.js";
 import type { Vec3 } from "../core/vec3.js";
-import { CHAR_WIDTH } from "../render/style.js";
+import { CHAR_WIDTH } from "../core/style.js";
 
 export interface EquationOptions {
   /** Center (or left end, with `align: "left"`) of the line in world coordinates. */

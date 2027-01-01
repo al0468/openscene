@@ -16,7 +16,7 @@ import { panoramaTexture, spriteTexture } from "./sprites.js";
 import { FINISH_SHADER, shapeTube, tubeGeometry } from "./shapes.js";
 import { imageTexture, proceduralTexture, skyTexture, type LoadedImage } from "./textures.js";
 import type { VoxelBlock } from "../../core/blocks.js";
-import type { CameraSpec, CaptionSpec, FrameSpec, GeometrySpec, LineSpec, MeshSpec, EnvironmentSpec, ImageSpec, PostSpec, RibbonSpec, SpriteSpec, StageOptions, TextSpec, TubeSpec, VoxelSpec } from "../spec.js";
+import type { CameraSpec, CaptionSpec, FrameSpec, GeometrySpec, LineSpec, MeshSpec, EnvironmentSpec, ImageSpec, PostSpec, RibbonSpec, SpriteSpec, StageOptions, TextSpec, TubeSpec, VoxelSpec } from "../../core/spec.js";
 
 /** Blending happens in linear light, so an sRGB-looking opacity needs this correction to match the old look. */
 const alpha = (o: number): number => Math.pow(Math.max(0, Math.min(1, o)), 2.2);

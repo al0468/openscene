@@ -18,6 +18,7 @@ Version 1.0 draws everything with [three.js](https://threejs.org) (real WebGL, r
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
 - [Your first video](#your-first-video)
+- [Using the core alone](#using-the-core-alone)
 - [Core concepts](#core-concepts)
   - [Coordinates](#coordinates)
   - [The timeline](#the-timeline)
@@ -117,6 +118,22 @@ await scene.render("out/cube.mp4");
 ```
 
 While you are laying things out, save single frames instead of rendering the whole video (see [Single frames](#single-frames)).
+
+## Using the core alone
+
+`openscene/core` holds what is needed to build a scene and compute any frame of it (`frameAt`), with no Node, files or
+Chrome, so it also runs in a browser: timeline, camera, animation, basic 2D shapes and 3D solids (`cube`, `sphere`…), shots, captions and the sound synthesizer.
+
+```ts
+import { Scene, axes, create } from "openscene/core";
+
+const scene = new Scene();
+scene.play(create(axes(3), 1));
+const frame = scene.frameAt(0.5);   // plain data
+```
+
+Its `Scene` has no `render()`, `snapshot()`, `contactSheet()` or `soundtrack()`; the `Scene` from `"openscene"` adds them.
+Subjects (math, history, biology…) are imported from `"openscene"`. A subject may use the core, never the renderer.
 
 ## Core concepts
 

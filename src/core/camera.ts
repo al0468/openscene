@@ -1,6 +1,6 @@
 import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three";
 import { dot, sub, type Vec3 } from "./vec3.js";
-import type { CameraSpec } from "../render/spec.js";
+import type { CameraSpec } from "./spec.js";
 
 export interface CameraState {
   /** Rotation around the z axis (degrees). */

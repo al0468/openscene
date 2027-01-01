@@ -2,7 +2,7 @@ import type { VoxelBlock } from "./blocks.js";
 import type { SoundName } from "../audio/synth.js";
 import type { SoundOptions } from "../audio/mix.js";
 import type { Camera } from "./camera.js";
-import type { GeometrySpec, MaterialSpec, SpriteTexture } from "../render/spec.js";
+import type { GeometrySpec, MaterialSpec, SpriteTexture } from "./spec.js";
 import { add, rotateZ, type Vec3 } from "./vec3.js";
 
 export type Primitive =

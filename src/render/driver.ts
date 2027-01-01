@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { build } from "esbuild";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { bundledFontCss } from "./fonts.js";
-import type { FrameSpec, ImageSpec, StageOptions } from "./spec.js";
+import type { FrameSpec, ImageSpec, StageOptions } from "../core/spec.js";
 
 const CHROME_CANDIDATES = [
   process.env.OPENSCENE_CHROME,

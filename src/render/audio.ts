@@ -2,26 +2,9 @@ import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
 import { resolve } from "node:path";
 import { writeThenRename } from "./files.js";
+import type { AudioTrack } from "../core/audio-track.js";
 
-export interface AudioTrack {
-  /** Audio file (mp3, wav, m4a, ogg, flac...). */
-  path: string;
-  /** When playback starts in the video (seconds). */
-  start?: number;
-  /** Seconds to skip at the beginning of the audio file. */
-  offset?: number;
-  /** 1 = original volume. */
-  volume?: number;
-  fadeIn?: number;
-  fadeOut?: number;
-  /** Repeat if the music is shorter than the video. */
-  loop?: boolean;
-  /**
-   * Volume over the video's time: `[seconds, volume]` keys, linear in between, held before the first and after the last key.
-   * It multiplies `volume`, so one continuous track can swell around a logo and drop back, with no restart.
-   */
-  envelope?: [number, number][];
-}
+export type { AudioTrack };
 
 /** ffmpeg `volume` expression (evaluated per frame) for envelope keys; undefined when there are none. */
 export function envelopeExpression(envelope: [number, number][] | undefined): string | undefined {

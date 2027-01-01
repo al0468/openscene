@@ -1,0 +1,20 @@
+// `openscene/core`: building scenes and computing frames. No Node, no files, no Chrome: it also runs in a browser.
+export * from "./vec3.js";
+export * from "./flat.js";
+export * from "./camera.js";
+export * from "./object.js";
+export { BLOCK_NAMES, type BlockName, type VoxelBlock } from "./blocks.js";
+export * from "./animation.js";
+export * from "./scene.js";
+export * from "./shapes.js";
+export * from "./solids.js";
+export { View, view, type ViewOptions } from "./view.js";
+export { schedule } from "./schedule.js";
+export { Rig, Layer, tween, dolly, setShot, timeline, show, between, clamp01, smooth, type Shot } from "./kit.js";
+export { shotAt, cameraTrack, cameraPath, shakeCamera, fitShot, averageShot, timeWarp, type ShotKey, type TimedShot, type Shake, type Framing } from "./shots.js";
+export { themed, type Theme } from "./style.js";
+export { TextureImage, type PixelGrid } from "./image.js";
+export type { AudioTrack } from "./audio-track.js";
+export { synthesize, SAMPLE_RATE, SOUND_NAMES, type SoundName } from "../audio/synth.js";
+export type { SoundOptions } from "../audio/mix.js";
+export type { FrameSpec, CameraSpec, LineSpec, MeshSpec, TextSpec, CaptionSpec, GeometrySpec, StageOptions, MaterialSpec, ImageSpec, EnvironmentSpec, PostSpec, TubeSpec, SpriteSpec, RibbonSpec, SpriteTexture } from "./spec.js";

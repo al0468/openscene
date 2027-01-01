@@ -1,6 +1,6 @@
 // Geometry and materials for tubes and ribbons, and the full-frame finishing shader.
 import * as THREE from "three";
-import type { V3 } from "../spec.js";
+import type { V3 } from "../../core/spec.js";
 
 const SIDES = 14, CAP = 5;
 

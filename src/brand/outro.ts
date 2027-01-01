@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
-import { Scene, type SceneOptions } from "./scene.js";
-import { smooth } from "./animation.js";
+import { Scene } from "../node/scene.js";
+import type { SceneOptions } from "../core/scene.js";
+import { smooth } from "../core/animation.js";
 import type { SoundName } from "../audio/synth.js";
 
 export interface LogoOutroOptions extends SceneOptions {
