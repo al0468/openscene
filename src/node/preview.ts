@@ -43,7 +43,7 @@ async function pack(count: number, frame: (i: number) => FrameSpec, images: Reco
 /** The page's own code. It is copied into the file as text, so it must not use anything from outside. */
 async function player(data: string, options: StageOptions, fps: number, from: number): Promise<void> {
   const page = window as unknown as {
-    openscene: { init(o: StageOptions): void; render(f: unknown): void; missing(k: string[]): string[]; load(i: Record<string, unknown>): Promise<void> };
+    orus: { init(o: StageOptions): void; render(f: unknown): void; missing(k: string[]): string[]; load(i: Record<string, unknown>): Promise<void> };
     preview?: { frames: number; seek(i: number): Promise<void> };
   };
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
@@ -52,8 +52,8 @@ async function player(data: string, options: StageOptions, fps: number, from: nu
   lines.pop();
   const images = JSON.parse(lines.pop()!) as Record<string, unknown>;
   for (let i = 1; i < lines.length; i++) lines[i] ||= lines[i - 1]!;
-  for (const weight of [400, 700]) await document.fonts.load(`${weight} 16px "OpenScene Mono"`, "aăâđêôơưπρ ắầấẩẫậ");
-  page.openscene.init(options);
+  for (const weight of [400, 700]) await document.fonts.load(`${weight} 16px "Orus Mono"`, "aăâđêôơưπρ ắầấẩẫậ");
+  page.orus.init(options);
 
   const stage = document.body.lastElementChild as HTMLElement;
   const box = document.createElement("div");
@@ -96,10 +96,10 @@ async function player(data: string, options: StageOptions, fps: number, from: nu
       const frame = JSON.parse(shown) as { images?: string[] };
       const { images: keys, ...spec } = frame;
       if (keys) {
-        const missing = page.openscene.missing(keys);
-        if (missing.length) await page.openscene.load(Object.fromEntries(missing.map((k) => [k, images[k]])));
+        const missing = page.orus.missing(keys);
+        if (missing.length) await page.orus.load(Object.fromEntries(missing.map((k) => [k, images[k]])));
       }
-      page.openscene.render(spec);
+      page.orus.render(spec);
     }
     busy = false;
   };
@@ -139,7 +139,7 @@ export async function writePreview(output: string, frame: (time: number) => Fram
   const options = JSON.stringify({ ...stage, pixelRatio: 1 });
   const html = [
     "<!doctype html>",
-    '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenScene preview</title>',
+    '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orus preview</title>',
     `<style>${bundledFontCss()}</style></head><body>`,
     script(await runtimeBundle()),
     // esbuild and friends may wrap named functions in a __name() helper, which the page does not have.

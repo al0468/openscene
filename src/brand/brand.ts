@@ -17,7 +17,7 @@ export function officialLogoPath(): string {
   const file = [join(here, "..", ".."), join(here, "..", "..", "..")]
     .map((root) => join(root, "assets", "logo", "logo.svg"))
     .find(existsSync);
-  if (!file) throw new Error("the official Openscene logo was not found");
+  if (!file) throw new Error("the official Orus logo was not found");
   return file;
 }
 

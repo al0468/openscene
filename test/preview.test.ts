@@ -12,7 +12,7 @@ try { findChrome(); } catch { hasChrome = false; }
 const options = { skip: hasChrome ? false : "Chrome or Chromium is not installed" };
 
 test("a preview page shows the same picture as the video renderer", options, async () => {
-  const directory = mkdtempSync(join(tmpdir(), "openscene-"));
+  const directory = mkdtempSync(join(tmpdir(), "orus-"));
   const browser = await puppeteer.launch({ executablePath: findChrome(), headless: true, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--hide-scrollbars", "--font-render-hinting=none"] });
   const stage = { width: 320, height: 180 };
   try {
@@ -44,7 +44,7 @@ test("a preview page shows the same picture as the video renderer", options, asy
     await page.evaluate("window.preview.seek(18)");
     const shown = await page.screenshot({ type: "png", clip: { x: 0, y: 0, ...stage } });
 
-    const renderer = await FrameRenderer.open({ ...stage, pixelRatio: 1, background: "#000000", glow: 0, font: "'OpenScene Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" });
+    const renderer = await FrameRenderer.open({ ...stage, pixelRatio: 1, background: "#000000", glow: 0, font: "'Orus Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" });
     try {
       const expected = await renderer.frame(scene.frameAt(1.8));
       const differs = await page.evaluate(async (a: string, b: string) => {

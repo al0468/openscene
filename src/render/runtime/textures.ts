@@ -106,7 +106,7 @@ const seeThrough = (rgba: Uint8Array | Uint8ClampedArray): boolean => {
 export async function imageTexture(spec: ImageSpec): Promise<LoadedImage> {
   const picture = new Image();
   picture.src = spec.url;
-  await picture.decode().catch(() => { throw new Error("openscene: a textureImage() picture could not be decoded"); });
+  await picture.decode().catch(() => { throw new Error("orus: a textureImage() picture could not be decoded"); });
   const { naturalWidth: width, naturalHeight: height } = picture;
   const [, g] = canvas(width, height);
   g.drawImage(picture, 0, 0);

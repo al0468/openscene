@@ -29,7 +29,7 @@ test("WebGL draws a frame of the requested size", options, async () => {
 });
 
 test("a scene renders to an mp4 with the right size and frame count", options, async () => {
-  const directory = mkdtempSync(join(tmpdir(), "openscene-"));
+  const directory = mkdtempSync(join(tmpdir(), "orus-"));
   try {
     const scene = new Scene({ width: 320, height: 180, fps: 10, camera: { azimuth: 30, elevation: 20, scale: 40 } });
     scene.play(create(cube(2), 1)).wait(0.5);
@@ -44,7 +44,7 @@ test("a scene renders to an mp4 with the right size and frame count", options, a
 });
 
 test("parts are drawn again when only the look of the stage changes", options, async () => {
-  const directory = mkdtempSync(join(tmpdir(), "openscene-"));
+  const directory = mkdtempSync(join(tmpdir(), "orus-"));
   try {
     const file = join(directory, "look.mp4");
     const colour = async (background: string): Promise<number[]> => {
@@ -61,7 +61,7 @@ test("parts are drawn again when only the look of the stage changes", options, a
 });
 
 test("a failed render keeps the older video and leaves nothing behind", options, async () => {
-  const directory = mkdtempSync(join(tmpdir(), "openscene-"));
+  const directory = mkdtempSync(join(tmpdir(), "orus-"));
   try {
     const file = join(directory, "video.mp4");
     writeFileSync(file, "older video");

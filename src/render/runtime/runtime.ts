@@ -130,7 +130,7 @@ class Stage {
 
   private image(key: string, repeat: readonly [number, number] = [1, 1]): { texture: THREE.Texture; alpha: boolean } {
     const image = this.images.get(key);
-    if (!image) throw new Error(`openscene: picture ${key} was not loaded`);
+    if (!image) throw new Error(`orus: picture ${key} was not loaded`);
     this.images.delete(key); // move to the newest end
     this.images.set(key, image);
     if (repeat[0] === 1 && repeat[1] === 1) return image;
@@ -629,7 +629,7 @@ function haloMaterial(): THREE.ShaderMaterial {
 }
 
 let stage: Stage | undefined;
-(window as unknown as { openscene: unknown }).openscene = {
+(window as unknown as { orus: unknown }).orus = {
   init(options: StageOptions) { stage = new Stage(options); },
   render(frame: FrameSpec) { stage!.render(frame); },
   blur(frames: FrameSpec[]) { stage!.blur(frames); },

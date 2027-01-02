@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="assets/logo/logo.svg" alt="Openscene" width="480">
+  <img src="assets/logo/logo.svg" alt="Orus" width="480">
 </p>
 
 <p align="center"><b>English</b> · <a href="README.vi.md">Tiếng Việt</a></p>
 
-# Openscene
+# Orus
 
-Openscene is a TypeScript library that turns a script into a video. You describe what appears, when, and how it moves;
-Openscene draws it with [three.js](https://threejs.org) in a headless Chrome and encodes an MP4 with `ffmpeg`.
+Orus is a TypeScript library that turns a script into a video. You describe what appears, when, and how it moves;
+Orus draws it with [three.js](https://threejs.org) in a headless Chrome and encodes an MP4 with `ffmpeg`.
 It is made for explainers: math, physics, chemistry, biology, astronomy, history and stories.
 
 ## Highlights
@@ -23,15 +23,15 @@ It is made for explainers: math, physics, chemistry, biology, astronomy, history
 
 - Node.js 20 or newer
 - `ffmpeg` and `ffprobe` on your PATH
-- Google Chrome or Chromium (set `OPENSCENE_CHROME` or `CHROME_PATH` if it is not found)
+- Google Chrome or Chromium (set `ORUS_CHROME` or `CHROME_PATH` if it is not found)
 
 Without a GPU, Chrome renders with software WebGL, at roughly 0.3 s per 1080p frame.
 
 ## Getting started
 
 ```bash
-git clone https://github.com/al0468/openscene.git
-cd openscene
+git clone https://github.com/al0468/orus-engine.git
+cd orus-engine
 npm install
 npm test           # checks the library
 npm run examples   # renders the sample videos into out/
@@ -74,8 +74,8 @@ npm run build && node dist/examples/my-video.js
 
 ## Packages
 
-- `openscene`: everything, including rendering (Node.js).
-- `openscene/core`: timeline, camera, animation, shapes and `frameAt()`, with no Node or Chrome, so it also runs in a browser.
+- `orus-engine`: everything, including rendering (Node.js).
+- `orus-engine/core`: timeline, camera, animation, shapes and `frameAt()`, with no Node or Chrome, so it also runs in a browser.
 
 ## Documentation
 

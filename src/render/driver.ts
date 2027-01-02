@@ -7,7 +7,7 @@ import { bundledFontCss } from "./fonts.js";
 import type { FrameSpec, ImageSpec, StageOptions } from "../core/spec.js";
 
 const CHROME_CANDIDATES = [
-  process.env.OPENSCENE_CHROME,
+  process.env.ORUS_CHROME,
   process.env.CHROME_PATH,
   "/usr/bin/google-chrome",
   "/usr/bin/google-chrome-stable",
@@ -17,10 +17,10 @@ const CHROME_CANDIDATES = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
 ].filter((p): p is string => !!p);
 
-/** Finds a Chrome or Chromium executable (set OPENSCENE_CHROME to choose one). */
+/** Finds a Chrome or Chromium executable (set ORUS_CHROME to choose one). */
 export function findChrome(): string {
   const found = CHROME_CANDIDATES.find((p) => existsSync(p));
-  if (!found) throw new Error("Chrome or Chromium was not found. Install it or set OPENSCENE_CHROME to its path.");
+  if (!found) throw new Error("Chrome or Chromium was not found. Install it or set ORUS_CHROME to its path.");
   return found;
 }
 
@@ -31,7 +31,7 @@ export function runtimeBundle(): Promise<string> {
   bundle ??= (async () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const entry = [join(here, "runtime", "runtime.ts"), join(here, "runtime", "runtime.js")].find(existsSync);
-    if (!entry) throw new Error("openscene runtime not found");
+    if (!entry) throw new Error("orus runtime not found");
     const result = await build({ entryPoints: [entry], bundle: true, write: false, format: "iife", platform: "browser", target: "es2022", minify: true });
     return result.outputFiles[0]!.text;
   })();
@@ -56,12 +56,12 @@ export class FrameRenderer {
       if (fontCss) {
         await page.addStyleTag({ content: fontCss });
         await page.evaluate(async () => {
-          for (const weight of [400, 700]) await document.fonts.load(`${weight} 16px "OpenScene Mono"`, "aăâđêôơưπρ ắầấẩẫậẻẽẹ");
+          for (const weight of [400, 700]) await document.fonts.load(`${weight} 16px "Orus Mono"`, "aăâđêôơưπρ ắầấẩẫậẻẽẹ");
           await document.fonts.ready;
         });
       }
       await page.addScriptTag({ content: await runtimeBundle() });
-      await page.evaluate((o) => (window as unknown as { openscene: { init(o: StageOptions): void } }).openscene.init(o), options as never);
+      await page.evaluate((o) => (window as unknown as { orus: { init(o: StageOptions): void } }).orus.init(o), options as never);
       return new FrameRenderer(browser, page);
     } catch (error) {
       await browser.close();
@@ -73,9 +73,9 @@ export class FrameRenderer {
   private async sendImages(images: Record<string, ImageSpec>): Promise<void> {
     const keys = Object.keys(images);
     if (!keys.length) return;
-    const missing = await this.page.evaluate((k) => (window as unknown as { openscene: { missing(k: string[]): string[] } }).openscene.missing(k), keys);
+    const missing = await this.page.evaluate((k) => (window as unknown as { orus: { missing(k: string[]): string[] } }).orus.missing(k), keys);
     if (!missing.length) return;
-    await this.page.evaluate((i) => (window as unknown as { openscene: { load(i: Record<string, ImageSpec>): Promise<void> } }).openscene.load(i), Object.fromEntries(missing.map((k) => [k, images[k]!])) as never);
+    await this.page.evaluate((i) => (window as unknown as { orus: { load(i: Record<string, ImageSpec>): Promise<void> } }).orus.load(i), Object.fromEntries(missing.map((k) => [k, images[k]!])) as never);
   }
 
   /** Draws one frame and returns it as a PNG. Several specs are averaged into one picture (motion blur); put the main one last. */
@@ -83,8 +83,8 @@ export class FrameRenderer {
     const list = Array.isArray(spec) ? spec : [spec];
     await this.sendImages(Object.assign({}, ...list.map((f) => f.images)));
     const frames = list.map(({ images: _, ...frame }) => frame);
-    if (frames.length > 1) await this.page.evaluate((s) => (window as unknown as { openscene: { blur(s: FrameSpec[]): void } }).openscene.blur(s), frames as never);
-    else await this.page.evaluate((s) => (window as unknown as { openscene: { render(s: FrameSpec): void } }).openscene.render(s), frames[0] as never);
+    if (frames.length > 1) await this.page.evaluate((s) => (window as unknown as { orus: { blur(s: FrameSpec[]): void } }).orus.blur(s), frames as never);
+    else await this.page.evaluate((s) => (window as unknown as { orus: { render(s: FrameSpec): void } }).orus.render(s), frames[0] as never);
     return Buffer.from(await this.page.screenshot({ type: "png", optimizeForSpeed: true }));
   }
 

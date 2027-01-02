@@ -70,7 +70,7 @@ test("textureImage checks its input and names a picture by its content", () => {
   assert.throws(() => textureImage({ width: 2, height: 2, data }), /needs 12 \(RGB\) or 16 \(RGBA\)/);
   assert.throws(() => textureImage({ width: 0, height: 1, data }), RangeError);
   assert.throws(() => textureImage("data:text/plain;base64,AAAA"), /data URI/);
-  const directory = mkdtempSync(join(tmpdir(), "openscene-"));
+  const directory = mkdtempSync(join(tmpdir(), "orus-"));
   writeFileSync(join(directory, "a.png"), "not a picture");
   assert.throws(() => textureImage(join(directory, "a.png")), /not a PNG/);
   rmSync(directory, { recursive: true, force: true });
@@ -110,7 +110,7 @@ test("the map lands where latLon says, with its own colors", options, async () =
 });
 
 test("a picture can change from frame to frame, also from a file and with motion blur", options, async () => {
-  const directory = mkdtempSync(join(tmpdir(), "openscene-"));
+  const directory = mkdtempSync(join(tmpdir(), "orus-"));
   const renderer = await open();
   try {
     const red = sectors(), dim = sectors([100, 100, 100]);
@@ -178,7 +178,7 @@ test("a tube and a textured mesh can fade out after being opaque", options, asyn
 });
 
 test("pixels survive the trip to the browser exactly", options, async () => {
-  const directory = mkdtempSync(join(tmpdir(), "openscene-"));
+  const directory = mkdtempSync(join(tmpdir(), "orus-"));
   try {
     const width = 31, height = 17;
     for (const channels of [3, 4]) {
@@ -194,7 +194,7 @@ test("pixels survive the trip to the browser exactly", options, async () => {
 });
 
 test("render() redraws when the picture changes, also inside kept parts", options, async () => {
-  const directory = mkdtempSync(join(tmpdir(), "openscene-"));
+  const directory = mkdtempSync(join(tmpdir(), "orus-"));
   try {
     const file = join(directory, "globe.mp4");
     const render = async (first: TextureImage, second: TextureImage) => {

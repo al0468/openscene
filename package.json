@@ -1,6 +1,6 @@
 {
-  "name": "openscene",
-  "version": "1.7.1",
+  "name": "orus-engine",
+  "version": "1.8.0",
   "description": "Create visual explainer videos (math, physics, astronomy, biology, chemistry, history) with TypeScript and three.js",
   "type": "module",
   "main": "dist/src/index.js",
@@ -49,6 +49,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/al0468/openscene.git"
+    "url": "git+https://github.com/al0468/orus-engine.git"
   }
 }

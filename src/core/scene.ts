@@ -135,7 +135,7 @@ export class Scene {
   at(time: number): this {
     if (!Number.isFinite(time) || time < 0) throw new RangeError(`at(): time must be a non-negative number, got ${time}`);
     if (time < this.cursor - 1e-6) {
-      console.warn(`openscene: at(${time}) is before the script clock (${this.cursor.toFixed(2)}s); the commands after it start at ${this.cursor.toFixed(2)}s. Put them in time order, or use schedule().`);
+      console.warn(`orus: at(${time}) is before the script clock (${this.cursor.toFixed(2)}s); the commands after it start at ${this.cursor.toFixed(2)}s. Put them in time order, or use schedule().`);
       return this;
     }
     this.cursor = time;
@@ -284,7 +284,7 @@ export class Scene {
     );
     const cues = [...this.cues, ...attached].filter((cue) => !this.isMuted(cue.name));
     if (!cues.length && !this.keyVolume) return undefined;
-    for (const warning of soundWarnings(total, cues)) console.warn(`openscene: ${warning}`);
+    for (const warning of soundWarnings(total, cues)) console.warn(`orus: ${warning}`);
     return mixSounds(total, cues, this.keyVolume ? this.keystrokes() : [], this.keyVolume);
   }
 

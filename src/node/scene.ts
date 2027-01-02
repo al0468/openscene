@@ -99,7 +99,7 @@ export class Scene extends CoreScene {
     if (!times.length) throw new RangeError("contactSheet(): give at least one time.");
     if (times.some((t) => !(t >= 0 && t <= this.duration + 1e-9))) throw new RangeError(`contactSheet(): every time must be between 0 and ${this.duration.toFixed(2)} s.`);
     await mkdir(dirname(output), { recursive: true });
-    const directory = await mkdtemp(join(tmpdir(), "openscene-sheet-"));
+    const directory = await mkdtemp(join(tmpdir(), "orus-sheet-"));
     try {
       for (const [i, t] of times.entries()) await this.snapshot(Math.min(t, Math.max(0, this.duration - 1e-3)), join(directory, `f${String(i).padStart(3, "0")}.png`));
       const font = ["/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/usr/share/fonts/dejavu/DejaVuSansMono.ttf", "/System/Library/Fonts/Menlo.ttc"].find((f) => existsSync(f));
@@ -162,7 +162,7 @@ export class Scene extends CoreScene {
    * the others are reused. With `keepParts: true` the parts stay after joining, so a small edit later re-renders only the parts it touches.
    */
   async render(output: string, { partSeconds, share, keepParts = false, progress }: { partSeconds?: number; share?: [number, number]; keepParts?: boolean; progress?: boolean | ((progress: RenderProgress) => void) } = {}): Promise<void> {
-    const report = progress === true || (progress === undefined && process.env.OPENSCENE_PROGRESS === "1") ? printProgress() : progress || undefined;
+    const report = progress === true || (progress === undefined && process.env.ORUS_PROGRESS === "1") ? printProgress() : progress || undefined;
     if (this.duration <= 0) throw new Error("The scene has no duration: call play() or wait() first.");
     if (share) {
       const [k, n] = share;

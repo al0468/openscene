@@ -1,7 +1,7 @@
 import { len, lerp, sub, type Vec3 } from "./vec3.js";
 
 /** Monospace font: suits the typing effect and makes text width exact. */
-export const FONT = "'OpenScene Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace";
+export const FONT = "'Orus Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace";
 export const CHAR_WIDTH = 0.602;
 
 export type Theme = "mono" | "color";

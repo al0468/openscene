@@ -27,7 +27,7 @@ test("the logo is centered, and keeps its shape", () => {
   const [x, y, width, height] = match.slice(1).map(Number) as [number, number, number, number];
   assert.ok(Math.abs(x + width / 2 - scene.width / 2) < 0.01);
   assert.ok(Math.abs(y + height / 2 - scene.height / 2) < 0.01);
-  assert.ok(Math.abs(width / height - 1033 / 276) < 0.01);
+  assert.ok(Math.abs(width / height - 531 / 276) < 0.01);
   assert.ok(!svg.includes('width="10000"'), "the logo's own background rectangle must be dropped");
 });
 

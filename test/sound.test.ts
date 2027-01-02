@@ -24,7 +24,7 @@ test("every sound is audible, finite, within range and repeatable", () => {
 });
 
 test("typing clicks and attached sounds follow the timeline", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "openscene-"));
+  const dir = mkdtempSync(join(tmpdir(), "orus-"));
   const read = async (scene: Scene) => {
     const file = join(dir, "fx.wav");
     assert.equal(await scene.soundtrack(file), true);
@@ -106,7 +106,7 @@ test("warns when ambient sounds without duration pile up", () => {
 });
 
 test("muting tick or clock silences both names", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "openscene-"));
+  const dir = mkdtempSync(join(tmpdir(), "orus-"));
   for (const [muted, played] of [["tick", "clock"], ["clock", "tick"]] as const) {
     const scene = new Scene({ mute: [muted] });
     scene.sfx(played, { duration: 1 }).wait(1);

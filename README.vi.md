@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="assets/logo/logo.svg" alt="Openscene" width="480">
+  <img src="assets/logo/logo.svg" alt="Orus" width="480">
 </p>
 
 <p align="center"><a href="README.md">English</a> · <b>Tiếng Việt</b></p>
 
-# Openscene
+# Orus
 
-Openscene là thư viện TypeScript biến một đoạn script thành video. Bạn mô tả cái gì xuất hiện, lúc nào và chuyển động ra sao;
-Openscene vẽ bằng [three.js](https://threejs.org) trong Chrome chạy ẩn rồi xuất MP4 bằng `ffmpeg`.
+Orus là thư viện TypeScript biến một đoạn script thành video. Bạn mô tả cái gì xuất hiện, lúc nào và chuyển động ra sao;
+Orus vẽ bằng [three.js](https://threejs.org) trong Chrome chạy ẩn rồi xuất MP4 bằng `ffmpeg`.
 Thư viện dành cho video giải thích: toán, vật lý, hóa học, sinh học, thiên văn, lịch sử và kể chuyện.
 
 ## Điểm nổi bật
@@ -23,15 +23,15 @@ Thư viện dành cho video giải thích: toán, vật lý, hóa học, sinh h�
 
 - Node.js 20 trở lên
 - `ffmpeg` và `ffprobe` có trong PATH
-- Google Chrome hoặc Chromium (nếu thư viện không tự tìm thấy, đặt `OPENSCENE_CHROME` hoặc `CHROME_PATH`)
+- Google Chrome hoặc Chromium (nếu thư viện không tự tìm thấy, đặt `ORUS_CHROME` hoặc `CHROME_PATH`)
 
 Máy không có GPU sẽ render bằng WebGL phần mềm, khoảng 0,3 giây cho mỗi khung hình 1080p.
 
 ## Cài đặt
 
 ```bash
-git clone https://github.com/al0468/openscene.git
-cd openscene
+git clone https://github.com/al0468/orus-engine.git
+cd orus-engine
 npm install
 npm test           # kiểm tra thư viện
 npm run examples   # render các video mẫu vào out/
@@ -74,8 +74,8 @@ npm run build && node dist/examples/my-video.js
 
 ## Hai cách import
 
-- `openscene`: đầy đủ, gồm cả render (Node.js).
-- `openscene/core`: timeline, camera, animation, hình cơ bản và `frameAt()`, không cần Node hay Chrome nên chạy được cả trong trình duyệt.
+- `orus-engine`: đầy đủ, gồm cả render (Node.js).
+- `orus-engine/core`: timeline, camera, animation, hình cơ bản và `frameAt()`, không cần Node hay Chrome nên chạy được cả trong trình duyệt.
 
 ## Tài liệu
 

@@ -1,4 +1,4 @@
-// `openscene/core`: building scenes and computing frames. No Node, no files, no Chrome: it also runs in a browser.
+// `orus-engine/core`: building scenes and computing frames. No Node, no files, no Chrome: it also runs in a browser.
 export * from "./vec3.js";
 export * from "./flat.js";
 export * from "./camera.js";

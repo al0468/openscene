@@ -12,7 +12,7 @@ const videoHash = (file: string) =>
   execFileSync("ffmpeg", ["-v", "error", "-i", file, "-map", "0:v", "-c", "copy", "-f", "md5", "-"]).toString();
 
 test("adds audio and keeps the picture and length", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "openscene-"));
+  const dir = mkdtempSync(join(tmpdir(), "orus-"));
   try {
     const tone = join(dir, "am thanh.wav");
     execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.5", tone]);

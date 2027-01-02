@@ -1,4 +1,4 @@
-# Openscene reference
+# Orus reference
 
 [Back to the README](../README.md) · [Bản tiếng Việt](../README.vi.md)
 
@@ -55,7 +55,7 @@ An object stays on screen until you fade it out or call `scene.clear()`.
 
 ### How a frame is made
 
-Nothing is drawn while your script runs: each command only records what should happen and when. When you render, for every frame at time `t` Openscene:
+Nothing is drawn while your script runs: each command only records what should happen and when. When you render, for every frame at time `t` Orus:
 
 1. resets every object to its starting state,
 2. replays all recorded animations that have started by `t`, each with its progress from 0 to 1,
@@ -525,7 +525,7 @@ Side-view props live in the x–z plane (camera azimuth -90, elevation 0); maps 
 
 ```ts
 import { squad, tow, tank, howitzer, antiAircraft, plane, bunker, flag, explosion, parachute, moving, sinceShot,
-         contour, route, unit, strongpoint, dateClock, counters } from "openscene";
+         contour, route, unit, strongpoint, dateClock, counters } from "orus-engine";
 
 // 6 soldiers crouch, run for 3 s at 1.8 units/s, fire, then cheer; soldier 3 falls at 8 s.
 const men = squad({ at: [-5, 0], count: 6, spacing: -0.6, color: "#ef4444", falls: { 3: 8 },
@@ -693,10 +693,10 @@ and needs a browser with WebGL 2 and `DecompressionStream` (iOS 16.4 or newer).
 
 ### Long videos and chapters
 
-Render each chapter as its own scene and let Openscene join them without re-encoding:
+Render each chapter as its own scene and let Orus join them without re-encoding:
 
 ```ts
-import { renderChapters } from "openscene";
+import { renderChapters } from "orus-engine";
 
 await renderChapters([intro, middle, ending], "out/video.mp4");
 ```
@@ -807,7 +807,7 @@ Set a layer's `op` only through its `defaults` (`{ op: 1 }`) or `f`, never outsi
 ## Checking a video quickly
 
 ```ts
-// Progress while rendering: true prints a line every 5 seconds to stderr; or pass a function; or set OPENSCENE_PROGRESS=1.
+// Progress while rendering: true prints a line every 5 seconds to stderr; or pass a function; or set ORUS_PROGRESS=1.
 await scene.render("out/video.mp4", { partSeconds: 30, progress: true });
 
 // Several moments in one picture, with the time on each (labels need a system DejaVu font).
@@ -833,8 +833,8 @@ and `captionMargin`, and keep important things away from the edges, especially t
 
 | Problem | Likely cause and fix |
 | --- | --- |
-| `Chrome or Chromium was not found` | Install Chrome or Chromium, or set `OPENSCENE_CHROME` to its path. See [Requirements](../README.md#requirements). |
-| The video is black or WebGL fails | The browser has no WebGL. Openscene starts Chrome with software WebGL; check that your Chrome is recent and runs headless. |
+| `Chrome or Chromium was not found` | Install Chrome or Chromium, or set `ORUS_CHROME` to its path. See [Requirements](../README.md#requirements). |
+| The video is black or WebGL fails | The browser has no WebGL. Orus starts Chrome with software WebGL; check that your Chrome is recent and runs headless. |
 | `spawn ffmpeg ENOENT` | `ffmpeg` is not installed or not on your PATH. |
 | Nothing appears for an object | It was never introduced. Use `fadeIn`, `create`, `typeIn` or `scene.add(...)`. |
 | An object is blank during part of the video | Its opacity or progress is 0 at that time, or a `scene.clear()` removed it earlier. |

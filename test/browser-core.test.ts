@@ -9,10 +9,10 @@ import * as core from "../src/core/index.js";
 let hasChrome = true;
 try { findChrome(); } catch { hasChrome = false; }
 
-/** `openscene/core` packed for a browser; fails by itself if anything in it imports a `node:` module. */
+/** `orus-engine/core` packed for a browser; fails by itself if anything in it imports a `node:` module. */
 const pack = () => build({
   entryPoints: [fileURLToPath(new URL("../src/core/index.js", import.meta.url))],
-  bundle: true, write: false, platform: "browser", format: "iife", globalName: "openscene", metafile: true, logLevel: "silent",
+  bundle: true, write: false, platform: "browser", format: "iife", globalName: "orus", metafile: true, logLevel: "silent",
 });
 
 /** The same script for Node and for the browser, so it must not use anything from outside. */
@@ -53,7 +53,7 @@ test("the core computes the same frames in a browser as in Node", { skip: hasChr
     const page = await browser.newPage();
     await page.setContent("<!doctype html><html><body></body></html>");
     await page.addScriptTag({ content: code });
-    const inBrowser = await page.evaluate(`(${sample.toString()})(openscene)`);
+    const inBrowser = await page.evaluate(`(${sample.toString()})(orus)`);
     close(JSON.parse(String(inBrowser)), JSON.parse(sample(core)));
   } finally {
     await browser.close();
